@@ -39,7 +39,7 @@ const r = 1 - Math.abs(rng.fbm2D((lx + sx) * .005, (lz + sz) * .005, 3) * 2 - 1)
 const w = 1 - Math.abs(Math.sin((lx + sx) * .009) * Math.cos((lz + sz) * .009));
 const sy = Math.max(-4, e * sa * (.28 + .56 * r * r + .38 * w * w));
 sp.setY(i, sy); const f = smoothstep(105, sa * .82, sy);
-sc[i * 3] = .25 + f * .60; sc[i * 3 + 1] = .36 + f * .55; sc[i * 3 + 2] = .46 + f * .48;
+sc[i * 3] = .20 + f * .66; sc[i * 3 + 1] = .30 + f * .60; sc[i * 3 + 2] = .42 + f * .52;
 }
 const sm = paintMtn(sg, sc); sm.position.set(sx, 0, sz); scene.add(sm);
 }
@@ -48,10 +48,10 @@ for (let i = 0; i < rp.count; i++) {
 const x = rp.getX(i), z = rp.getZ(i), t = rp.getY(i) + .5, a = Math.atan2(x, z);
 const w1 = 1 - Math.abs(Math.sin(a * 7.5 + .6)), w2 = 1 - Math.abs(Math.sin(a * 17 + 1.9)), w3 = 1 - Math.abs(Math.sin(a * 31 - .8));
 const spk = Math.pow(w1, 1.8) * .56 + Math.pow(w2, 2.2) * .32 + Math.pow(w3, 2.6) * .18;
-const open = smoothstep(.52, -.2, Math.cos(a)), rad = Math.hypot(x, z) + t * (spk - .4) * 340, pk = open * (135 + spk * 305);
+const open = smoothstep(.52, -.2, Math.cos(a)), rad = Math.hypot(x, z) + t * (spk - .4) * 340, pk = open * (150 + spk * 320);
 rp.setXYZ(i, Math.sin(a) * rad, t > .02 ? Math.pow(t, 1.15) * pk : -6, Math.cos(a) * rad);
 const sn = smoothstep(.52, .92, t) * smoothstep(135, 240, pk);
-rc[i * 3] = .24 + sn * .63; rc[i * 3 + 1] = .36 + sn * .56; rc[i * 3 + 2] = .48 + sn * .48;
+rc[i * 3] = .19 + sn * .68; rc[i * 3 + 1] = .29 + sn * .62; rc[i * 3 + 2] = .42 + sn * .52;
 }
 scene.add(paintMtn(rg, rc));
 return {
