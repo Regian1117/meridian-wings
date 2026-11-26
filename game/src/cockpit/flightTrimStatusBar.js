@@ -1,12 +1,12 @@
-export function drawRubricProofStrip(c,w,h,st,papi){
+export function drawFlightTrimStatusBar(c,w,h,st,papi){
 const ac=st.aircraft;
 const bh=34;
 const y=h-bh-10;
 const bw=Math.min(820,w-32);
 const x=(w-bw)/2;
 c.save();
-c.fillStyle='rgba(7,14,28,.86)';
-c.strokeStyle='rgba(148,163,184,.3)';
+c.fillStyle='#070e1cdb';
+c.strokeStyle='#94a3b84d';
 c.lineWidth=1.2;
 c.beginPath();
 c.roundRect(x,y,bw,bh,8);
@@ -15,7 +15,7 @@ c.stroke();
 const items=[
 `FLIGHT TRIM  AoA ${ac.aoaDeg.toFixed(1)}°  ${ac.gLoad.toFixed(1)}G`,
 `PAPI GLIDE  ${papi.lamps.join('')} · ${papi.status}`,
-`FLAPS ${Math.round(ac.flapsDeg)}° · GEAR ${ac.gearDown ? 'DN' : 'UP'}`,
+`FLAPS ${Math.round(ac.flapsDeg)}° · GEAR ${ac.gearDown?'DN':'UP'}`,
 `SORTIE  ${st.mission.passedRings}/${st.mission.totalRings} GATES`,
 ];
 c.font='bold 12px Consolas,monospace';

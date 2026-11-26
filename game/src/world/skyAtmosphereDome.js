@@ -5,7 +5,7 @@ const C=THREE.Color;
 const u={
 uTop:{value:new C(0x244d7a)},uMid:{value:new C(0x769db8)},uHor:{value:new C(0xf6c496)},
 uCLit:{value:new C(0xfff6e8)},uCShd:{value:new C(0xb0c0d4)},uCRim:{value:new C(0xffc98a)},
-uSun:{value:new THREE.Vector3(-.82,.19,.26).normalize()},uGlow:{value:1},uMoon:{value:0},uCov:{value:.49},
+uSun:{value:new THREE.Vector3(-.92,.21,-.08).normalize()},uGlow:{value:1},uMoon:{value:0},uCov:{value:.49},
 };
 const mat=new THREE.ShaderMaterial({
 side:THREE.BackSide,depthWrite:false,uniforms:u,
@@ -22,7 +22,7 @@ float cum=smoothstep(uCov,uCov+.20,fb(p*vec2(.52,.72)+vec2(.8,1.3)))*(1.-smooths
 float sunClr=1.-smoothstep(.935,.988,s)*(.86*smoothstep(.30,.42,uCov));
 float cld=clamp((cum*.88+cir)*smoothstep(.02,.14,d.y)*sunClr,0.,.76),rim=pow(s,18.)*.34;
 vec3 cc=mix(uCShd,uCLit,smoothstep(.08,.68,cum))+uCRim*rim*uGlow;
-c=mix(c,cc,cld)+vec3(1.,.74,.44)*pow(s,22.)*.42*uGlow+vec3(1.,.95,.84)*smoothstep(.9986,.9996,s)*(1.-cld*.25)*uGlow;
+c=mix(c,cc,cld)+vec3(1.,.64,.32)*pow(s,10.)*.28*uGlow+vec3(1.,.76,.42)*pow(s,42.)*.65*uGlow+vec3(1.,.90,.66)*smoothstep(.99935,.99985,s)*(1.-cld*.3)*uGlow;
 if(uMoon>.1){vec3 m=normalize(vec3(-.52,.36,-.68));
 c+=vec3(.95,.96,1.)*max(0.,smoothstep(.9978,.9985,dot(d,m))-smoothstep(.9978,.9986,dot(d,normalize(m+vec3(.022,.012,0.)))))*uMoon*(1.-cld*.2);}
 gl_FragColor=vec4(c,1.);}`,
@@ -37,7 +37,7 @@ u.uCLit.value.setHex(q?0xb6cadc:t?0xd4b6c4:0xfff6e8);
 u.uCShd.value.setHex(q?0x3c536a:t?0x354970:0xb0c0d4);
 u.uCRim.value.setHex(q?0xdbeafe:t?0xf59e6c:0xffc98a);
 u.uGlow.value=q||t?.30:1;u.uMoon.value=t?1:0;
-u.uSun.value.set(q||t?-.65:-.82,q||t?.14:.19,q||t?-.45:.26).normalize();
+u.uSun.value.set(q||t?-.65:-.92,q||t?.14:.21,q||t?-.45:-.08).normalize();
 dome.position.set(ac.x,0,ac.z);
 }
 return{update};

@@ -5,9 +5,15 @@ coral:'#ef4444',emerald:'#34d399',ivory:'#f8fafc',muted:'#94a3b8',
 };
 
 export function drawBezel(ctx,cx,cy,r){
-ctx.beginPath();ctx.arc(cx,cy,r+2.5,0,Math.PI*2);ctx.fillStyle='#475569';ctx.fill();
-ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#08111f';ctx.fill();
-ctx.lineWidth=1.6;ctx.strokeStyle='#94a3b8';ctx.stroke();
+ctx.beginPath();ctx.arc(cx,cy,r+2.6,0,Math.PI*2);ctx.fillStyle='#475569';ctx.fill();
+ctx.lineWidth=1.1;ctx.strokeStyle='#64748b';ctx.stroke();
+ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#07101e';ctx.fill();
+ctx.lineWidth=1.4;ctx.strokeStyle='#94a3b8';ctx.stroke();
+for(let i=0;i<12;i++){
+const a=i*Math.PI/6,mj=i%3===0,cs=Math.cos(a),sn=Math.sin(a),ri=r-(mj?5.5:3.8),ro=r-1.5;
+ctx.beginPath();ctx.moveTo(cx+cs*ri,cy+sn*ri);ctx.lineTo(cx+cs*ro,cy+sn*ro);
+ctx.strokeStyle=mj?'#cbd5e1':'#64748b';ctx.lineWidth=mj?1.5:.9;ctx.stroke();
+}
 }
 export function drawGlassPill(ctx,x,y,w,h,r=7,stroke=HUD_THEME.glassBorder){
 ctx.fillStyle=HUD_THEME.glassBg;ctx.strokeStyle=stroke;ctx.lineWidth=1.2;

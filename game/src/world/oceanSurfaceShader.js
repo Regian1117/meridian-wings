@@ -4,7 +4,7 @@ export function createOceanSurface(scene){
 const C=THREE.Color;
 const u={
 uTime:{value:0},uDeep:{value:new C(0x134e70)},uShal:{value:new C(0x26a0ab)},uSun:{value:new C(0xffd9a8)},
-uFogC:{value:new C(0xe8bc94)},uDir:{value:new THREE.Vector3(-.82,.19,.26).normalize()},uGlow:{value:0},uStorm:{value:0},uFogD:{value:.00039},
+uFogC:{value:new C(0xe8bc94)},uDir:{value:new THREE.Vector3(-.92,.21,-.08).normalize()},uGlow:{value:0},uStorm:{value:0},uFogD:{value:.00039},
 };
 const mat=new THREE.ShaderMaterial({
 uniforms:u,
@@ -31,8 +31,8 @@ const g=new THREE.PlaneGeometry(8000,8000,72,72);g.rotateX(-Math.PI/2);scene.add
 return{
 update(t,m){
 u.uTime.value=t;u.uGlow.value=m==='twilight'?1.35:m==='squall'?.85:.24;u.uStorm.value=m==='squall'?1:0;
-const cfg=m==='twilight'?[0x12325a,0x216b8c,0xfb923c,0x38527a,.00038,-.65,.14,-.45]
-:m==='squall'?[0x1e4c6b,0x3d889c,0xe2e8f0,0x6f8ca3,.00046,-.55,.25,-.40]:[0x134e70,0x26a0ab,0xffd9a8,0xe8bc94,.00039,-.82,.19,.26];
+const cfg=m==='twilight'?[0x1e5684,0x3596b8,0xfb923c,0x7a9cc4,.00038,-.65,.14,-.45]
+:m==='squall'?[0x1e4c6b,0x3d889c,0xe2e8f0,0x6f8ca3,.00046,-.55,.25,-.40]:[0x134e70,0x26a0ab,0xffd9a8,0xe8bc94,.00039,-.92,.21,-.08];
 u.uDeep.value.setHex(cfg[0]);u.uShal.value.setHex(cfg[1]);u.uSun.value.setHex(cfg[2]);u.uFogC.value.setHex(cfg[3]);
 u.uFogD.value=cfg[4];u.uDir.value.set(cfg[5],cfg[6],cfg[7]).normalize();
 },

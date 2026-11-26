@@ -2,10 +2,10 @@ import{clamp}from '../core/mathUtils.js';
 import{getRefitById}from './airframeRefits.js';
 import{getAircraftById}from '../aircraft/aircraftCatalog.js';
 
-export function computeFuelPayloadMetrics(fr,refitId,aid='heron'){
+export function computeFuelPayloadMetrics(fr,refitId,aircraftId){
 const r=clamp(fr,.2,.9);
 const rf=getRefitById(refitId);
-const cr=getAircraftById(aid);
+const cr=getAircraftById(aircraftId);
 const mf=100*rf.fuelCapMult*cr.fuelMult;
 const fu=Math.round(r*mf);
 const pk=Math.round((1-r)*420);
