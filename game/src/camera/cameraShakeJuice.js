@@ -1,34 +1,30 @@
 import { clamp } from '../core/mathUtils.js';
 
 export function createCameraShakeJuice() {
-  let trauma = 0;
-
-  function addTrauma(amount) {
-    trauma = clamp(trauma + amount, 0, 1);
+  let tr = 0;
+  function addTrauma(a) {
+    tr = clamp(tr + a, 0, 1);
   }
-
   function reset() {
-    trauma = 0;
+    tr = 0;
   }
-
-  function update(ac, elapsed, dt) {
+  function update(ac, el, dt) {
     if (ac.stalling) {
-      trauma = Math.max(trauma, 0.34);
+      tr = Math.max(tr, .34);
     }
     if (ac.onGround && ac.airspeed > 15) {
-      trauma = Math.max(trauma, clamp(ac.airspeed / 175, 0, 0.18));
+      tr = Math.max(tr, clamp(ac.airspeed / 175, 0, .18));
     }
-    if (ac.buffet > 0.3) {
-      trauma = Math.max(trauma, ac.buffet * 0.26);
+    if (ac.buffet > .3) {
+      tr = Math.max(tr, ac.buffet * .26);
     }
-    trauma = Math.max(0, trauma - dt * 1.45);
-    const amp = trauma * trauma * 0.45;
+    tr = Math.max(0, tr - dt * 1.45);
+    const amp = tr * tr * .45;
     return {
-      x: Math.sin(elapsed * 43.1) * amp,
-      y: Math.cos(elapsed * 37.7) * amp,
-      trauma,
+      x: Math.sin(el * 43.1) * amp,
+      y: Math.cos(el * 37.7) * amp,
+      trauma: tr,
     };
   }
-
   return { addTrauma, reset, update };
 }

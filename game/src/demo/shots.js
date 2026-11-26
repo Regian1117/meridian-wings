@@ -21,7 +21,7 @@ function runShotSetup(st, { missionDirector: dir, smokeVfx: smk, sparkVfx: spk }
     st.atc.message = 'Heron-4, corridor clear, RWY 27'; st.atc.timer = 10;
   } else if (shot === '3') {
     dir.startSortie('stormBeaconRescue'); st.mode = 'flying'; st.cameraMode = 'chase'; st.timeOfDay = 'squall';
-    Object.assign(ac, { x: 245, y: 58, z: 265, yaw: -.68, pitch: -.04, roll: .3, airspeed: 54, throttle: .76, rpm: .82, propAngle: .52, flapsStage: 1, flapsDeg: 15, gearDown: false, gearProgress: 0, airframe: 92, peakG: 1.3 });
+    Object.assign(ac, { x: 245, y: 58, z: 265, yaw: -.68, pitch: -.04, roll: .3, airspeed: 54, throttle: .76, rpm: .82, propAngle: .52, flapsStage: 1, flapsDeg: 15, gearDown: true, gearProgress: 1, airframe: 92, peakG: 1.3 });
     st.weather.squallIntensity = 1; st.weather.crosswindKt = 18;
     m.waypointOnly = false; m.activeRing = m.passedRings = 2;
     [0, 1, 4, 5].forEach((i) => { if (m.rings[i]) m.rings[i].passed = true; });

@@ -1,5 +1,5 @@
 export const HUD_THEME = {
-  glassBg: 'rgba(8,17,32,0.88)', glassBorder: 'rgba(148,163,184,0.38)',
+  glassBg: 'rgba(7,14,28,0.85)', glassBorder: 'rgba(148,163,184,0.38)',
   amber: '#f59e0b', amberLight: '#fde68a', cyan: '#38bdf8', cyanLight: '#bae6fd',
   coral: '#ef4444', emerald: '#34d399', ivory: '#f8fafc', muted: '#94a3b8',
 };

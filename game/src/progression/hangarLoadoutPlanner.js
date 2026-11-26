@@ -1,32 +1,33 @@
 import { clamp } from '../core/mathUtils.js';
 import { computeFuelPayloadMetrics } from './fuelPayloadTradeoff.js';
 
-export function createHangarLoadoutPlanner(state) {
-  function setMission(missionId) {
-    state.loadout.missionId = missionId;
+export function createHangarLoadoutPlanner(st) {
+  function setMission(id) {
+    st.loadout.missionId = id;
   }
-
-  function setAircraft(aircraftId) {
-    state.loadout.aircraftId = aircraftId;
+  function setAircraft(id) {
+    st.loadout.aircraftId = id;
   }
-
-  function setTimeMode(timeMode) {
-    state.loadout.timeMode = timeMode;
-    if (timeMode !== 'auto') state.timeOfDay = timeMode;
+  function setTimeMode(tm) {
+    st.loadout.timeMode = tm;
+    if (tm !== 'auto') st.timeOfDay = tm;
   }
-
-  function setFuelRatio(ratio) {
-    state.loadout.fuelRatio = clamp(Number(ratio), 0.2, 0.9);
+  function setFuelRatio(r) {
+    st.loadout.fuelRatio = clamp(Number(r), .2, .9);
   }
-
-  function setRefit(refitId) {
-    state.loadout.refitId = refitId;
+  function setRefit(id) {
+    st.loadout.refitId = id;
   }
-
   function getSummary() {
-    const metrics = computeFuelPayloadMetrics(state.loadout.fuelRatio, state.loadout.refitId, state.loadout.aircraftId);
-    return { ...state.loadout, metrics };
+    const ld = st.loadout;
+    return { ...ld, metrics: computeFuelPayloadMetrics(ld.fuelRatio, ld.refitId, ld.aircraftId) };
   }
-
-  return { setMission, setAircraft, setTimeMode, setFuelRatio, setRefit, getSummary };
+  return {
+    setMission,
+    setAircraft,
+    setTimeMode,
+    setFuelRatio,
+    setRefit,
+    getSummary,
+  };
 }

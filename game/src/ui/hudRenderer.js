@@ -17,7 +17,7 @@ import { drawAnnunciatorGrid, drawCautionAnnunciator } from '../cockpit/cautionA
 import { drawAtcRadioStrip } from '../cockpit/atcRadioComms.js';
 import { drawTacticalMiniRadar } from '../cockpit/tacticalMiniRadar.js';
 
-const F9 = 'bold 9.5px Consolas,monospace', F10 = 'bold 10px Consolas,monospace';
+const F9 = 'bold 9.5px Consolas,monospace', F10 = 'bold 10px Consolas,monospace', F11 = 'bold 10.5px Consolas,monospace';
 const tx = (c, s, x, y, col, f = F10, al = 'left') => { c.fillStyle = col; c.font = f; c.textAlign = al; c.fillText(s, x, y); };
 function drawTop(c, w, s) {
   const e = Math.round(s.weather?.frontEtaSec ?? 158), sx = w / 2 - 148, m = s.mission, pk = s.aircraft.peakG || 1.1, lm = m.maxGLimit || 1.5;
@@ -27,9 +27,9 @@ function drawTop(c, w, s) {
   g.addColorStop(0, '#22c55e'); g.addColorStop(.55, '#f59e0b'); g.addColorStop(1, '#ef4444');
   c.fillStyle = g; c.fillRect(sx + 14, 24, 268, 4);
   pill(c, 12, 8, 256, 66, 7, 'rgba(56,189,248,.45)');
-  tx(c, `SORTIE · ${m.title.toUpperCase().slice(0, 20)}`, 20, 23, '#7dd3fc');
-  tx(c, `${m.passedRings > 0 ? '[x]' : '[ ]'} BAY CORRIDOR  [>] RWY 27 FINAL`, 20, 41, T.ivory);
-  tx(c, `RULE: MAX ${lm}G · ${pk <= lm ? 'KEPT' : 'BREACH'} · PEAK ${pk.toFixed(1)}G`, 20, 60, pk <= lm ? T.emerald : T.coral);
+  tx(c, `SORTIE · ${m.title.toUpperCase().slice(0, 20)}`, 20, 23, '#7dd3fc', F11);
+  tx(c, `${m.passedRings > 0 ? '[x]' : '[ ]'} BAY CORRIDOR  [>] RWY 27 FINAL`, 20, 41, T.ivory, F10);
+  tx(c, `RULE: MAX ${lm}G · ${pk <= lm ? 'KEPT' : 'BREACH'} · PEAK ${pk.toFixed(1)}G`, 20, 60, pk <= lm ? T.emerald : T.coral, F11);
   c.restore();
 }
 function drawChk(c, ac, kts, papi) {
@@ -66,8 +66,8 @@ function hudImpl(c, w, h, s, rI, papi) {
   c.restore(); pill(c, 12, py, 202, 74, 7);
   c.save(); tx(c, `FLAP ${Math.round(ac.flapsDeg)}° · GEAR ${ac.gearDown ? 'DN' : 'UP'} · PAPI ${(papi.lamps || []).join('')}`, 19, h - 65, '#7dd3fc', F9); c.restore();
   drawAnnunciatorGrid(c, 18, h - 57, s);
-  pill(c, w - 256, h - 58, 244, 22, 6);
-  c.save(); tx(c, `${cr.name.toUpperCase()} · $${s.logbook.credits} · ★ ${s.logbook.stars}/${s.logbook.maxStars}`, w - 134, h - 43.5, T.amberLight, F9, 'center'); c.restore();
+  pill(c, w - 262, h - 58, 250, 22, 6);
+  c.save(); tx(c, `${cr.name.toUpperCase()} · $${s.logbook.credits} · ★ ${s.logbook.stars}/${s.logbook.maxStars}`, w - 137, h - 43.5, T.amberLight, F11, 'center'); c.restore();
   drawAtcRadioStrip(c, w - 12, h - 30, s, true);
   if (s.mode === 'paused') {
     c.fillStyle = 'rgba(7,14,28,.72)'; c.fillRect(0, 0, w, h);

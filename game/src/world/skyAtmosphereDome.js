@@ -15,7 +15,7 @@ export function createSkyAtmosphereDome(scene) {
     fragmentShader: `uniform vec3 uTop,uMid,uHor,uSun;uniform float uGlow,uMoon;varying vec3 vW;
 void main(){vec3 d=normalize(vW);float h=clamp(d.y,0.,1.);
 vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h));c=mix(c,uTop,smoothstep(.18,.82,h));
-float s=max(dot(d,normalize(uSun)),0.);c+=vec3(1.,.72,.45)*pow(s,14.)*.42*uGlow+vec3(1.,.92,.76)*smoothstep(.9962,.9992,s)*uGlow;
+float s=max(dot(d,normalize(uSun)),0.);c+=vec3(1.,.74,.44)*pow(s,22.)*.48*uGlow+vec3(1.,.94,.82)*smoothstep(.9986,.9996,s)*uGlow;
 if(uMoon>.1){vec3 m=normalize(vec3(-.52,.36,-.68));
 c+=vec3(.95,.96,1.)*max(0.,smoothstep(.9978,.9985,dot(d,m))-smoothstep(.9978,.9986,dot(d,normalize(m+vec3(.022,.012,0.)))))*uMoon;}
 gl_FragColor=vec4(c,1.);}`,

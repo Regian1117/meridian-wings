@@ -11,7 +11,7 @@ export function createTimeOfDayLighting(scene) {
   const P = {
     golden: { skyTop: 0x2a5482, skyMid: 0x7ea2b8, skyHorizon: 0xf7c598, sc: 0xffe0b5, si: 2.2, hs: 0xfbe0c4, hg: 0x253b4d, hi: 1.1, fc: 0xe6b992, fd: .00038, emissiveBoost: .08 },
     twilight: { skyTop: 0x152b52, skyMid: 0x3b598a, skyHorizon: 0xe89462, sc: 0xfb923c, si: 1.05, hs: 0x5c7db8, hg: 0x15233b, hi: 1, fc: 0x38527a, fd: .00038, emissiveBoost: .55 },
-    squall: { skyTop: 0x253e59, skyMid: 0x4b6b88, skyHorizon: 0x8ea6ba, sc: 0xcbd5e1, si: 1.25, hs: 0x9ab3c9, hg: 0x1b2b3d, hi: 1.05, fc: 0x5c768e, fd: .00050, emissiveBoost: .45 },
+    squall: { skyTop: 0x325170, skyMid: 0x5c80a0, skyHorizon: 0xa7bfd1, sc: 0xdbeafe, si: 1.45, hs: 0x93c5fd, hg: 0x1e293b, hi: 1.35, fc: 0x6f8ca3, fd: .00046, emissiveBoost: .45 },
   };
   return {
     sun,

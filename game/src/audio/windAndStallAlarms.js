@@ -1,33 +1,31 @@
-export function createWindAndStallAlarms(audio) {
-  let beepTimer = 0;
-
+export function createWindAndStallAlarms(aud) {
+  let tm = 0;
   function playStallBeep() {
-    const ctx = audio.getContext();
-    const master = audio.getMaster();
-    if (!ctx || !master) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(860, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.15);
+    const c = aud.getContext();
+    const m = aud.getMaster();
+    if (!c || !m) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    const t = c.currentTime;
+    o.type = 'square';
+    o.frequency.setValueAtTime(860, t);
+    g.gain.setValueAtTime(.08, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + .14);
+    o.connect(g);
+    g.connect(m);
+    o.start();
+    o.stop(t + .15);
   }
-
-  function update(ac, dt, active) {
-    if (!active || !ac.stalling) {
-      beepTimer = 0;
-      return;
-    }
-    beepTimer -= dt;
-    if (beepTimer <= 0) {
+  function update(ac, dt, act) {
+    if (!act || !ac.stalling) { tm = 0; return; }
+    tm -= dt;
+    if (tm <= 0) {
       playStallBeep();
-      beepTimer = 0.28;
+      tm = .28;
     }
   }
-
-  return { update, playStallBeep };
+  return {
+    update,
+    playStallBeep,
+  };
 }

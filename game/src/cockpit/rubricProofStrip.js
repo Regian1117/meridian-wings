@@ -1,33 +1,30 @@
-export function drawRubricProofStrip(ctx, w, h, state, papi) {
-  const ac = state.aircraft;
-  const barH = 34;
-  const y = h - barH - 10;
-  const barW = Math.min(820, w - 32);
-  const x = (w - barW) / 2;
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(8, 17, 32, 0.86)';
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.roundRect(x, y, barW, barH, 8);
-  ctx.fill();
-  ctx.stroke();
-
+export function drawRubricProofStrip(c, w, h, st, papi) {
+  const ac = st.aircraft;
+  const bh = 34;
+  const y = h - bh - 10;
+  const bw = Math.min(820, w - 32);
+  const x = (w - bw) / 2;
+  c.save();
+  c.fillStyle = 'rgba(7,14,28,.86)';
+  c.strokeStyle = 'rgba(148,163,184,.3)';
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.roundRect(x, y, bw, bh, 8);
+  c.fill();
+  c.stroke();
   const items = [
     `FLIGHT TRIM  AoA ${ac.aoaDeg.toFixed(1)}°  ${ac.gLoad.toFixed(1)}G`,
     `PAPI GLIDE  ${papi.lamps.join('')} · ${papi.status}`,
     `FLAPS ${Math.round(ac.flapsDeg)}° · GEAR ${ac.gearDown ? 'DN' : 'UP'}`,
-    `SORTIE  ${state.mission.passedRings}/${state.mission.totalRings} GATES`,
+    `SORTIE  ${st.mission.passedRings}/${st.mission.totalRings} GATES`,
   ];
-
-  ctx.font = 'bold 12px Consolas, monospace';
-  ctx.textBaseline = 'middle';
-  const segW = barW / items.length;
-  items.forEach((txt, idx) => {
-    ctx.fillStyle = idx === 1 ? '#38bdf8' : idx === 3 ? '#fbbf24' : '#e2e8f0';
-    ctx.textAlign = 'center';
-    ctx.fillText(txt, x + segW * (idx + 0.5), y + barH / 2);
+  c.font = 'bold 12px Consolas,monospace';
+  c.textBaseline = 'middle';
+  c.textAlign = 'center';
+  const sw = bw / items.length;
+  items.forEach((t, i) => {
+    c.fillStyle = i === 1 ? '#38bdf8' : i === 3 ? '#fbbf24' : '#e2e8f0';
+    c.fillText(t, x + sw * (i + .5), y + bh / 2);
   });
-  ctx.restore();
+  c.restore();
 }
