@@ -1,14 +1,14 @@
 import { clamp, damp } from '../core/mathUtils.js';
 
 export function stepTurnBankDiscipline(ac, c, auth, dt) {
-  const tr = c.roll * 1.85 * auth - ac.roll * .35;
-  ac.rollRate = damp(ac.rollRate, tr, 6.5, dt);
-  ac.roll = clamp(ac.roll + ac.rollRate * dt, -1.35, 1.35);
-  const bYaw = -Math.sin(ac.roll) * .52 * clamp(ac.airspeed / 45, .3, 1.2);
-  const rYaw = -c.yaw * .72 * auth;
-  ac.yawRate = damp(ac.yawRate, bYaw + rYaw, 5, dt);
+  const tr = c.roll * 1.12 * auth - ac.roll * .52;
+  ac.rollRate = damp(ac.rollRate, tr, 5.2, dt);
+  ac.roll = clamp(ac.roll + ac.rollRate * dt, -1.05, 1.05);
+  const bYaw = -Math.sin(ac.roll) * .44 * clamp(ac.airspeed / 45, .3, 1.15);
+  const rYaw = -c.yaw * .44 * auth;
+  ac.yawRate = damp(ac.yawRate, bYaw + rYaw, 4.6, dt);
   ac.yaw += ac.yawRate * dt;
-  const sr = clamp(c.yaw * .85 - Math.sin(ac.roll) * .11, -1, 1);
+  const sr = clamp(c.yaw * .7 - Math.sin(ac.roll) * .11, -1, 1);
   ac.slipBall = damp(ac.slipBall, sr, 7.5, dt);
   const bankDeg = (ac.roll * 180) / Math.PI;
   const overbanked = Math.abs(bankDeg) > 48;
