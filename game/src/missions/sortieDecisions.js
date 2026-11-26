@@ -1,31 +1,25 @@
 import { clamp } from '../core/mathUtils.js';
 import { getMissionById } from './missionRegistry.js';
 
-export function applySortieDecisions(state) {
-  const { loadout, aircraft: ac } = state;
-  const mission = getMissionById(loadout.missionId);
-
-  const timeOverride = loadout.timeMode && loadout.timeMode !== 'auto'
-    ? loadout.timeMode
-    : mission.timeOfDay;
-  state.timeOfDay = timeOverride;
-
-  const auxBonus = loadout.refitId === 'auxTanks' ? 1.35 : 1.0;
-  ac.maxFuel = 100 * auxBonus;
-
-  const sliderFuel = clamp(loadout.fuelRatio ?? 0.62, 0.2, 0.9) * ac.maxFuel;
-  const missionCap = mission.id === 'volcanoThermalSurvey' ? Math.min(sliderFuel, 38) : sliderFuel;
-  ac.fuel = Math.round(missionCap);
-
-  const payloadKg = (1 - clamp(loadout.fuelRatio ?? 0.62, 0.2, 0.9)) * 420;
-  ac.massKg = 1480 + ac.fuel * 4.2 + payloadKg;
-
+export function applySortieDecisions(st) {
+  const { loadout: ld, aircraft: ac } = st;
+  const m = getMissionById(ld.missionId);
+  const tm = ld.timeMode && ld.timeMode !== 'auto' ? ld.timeMode : m.timeOfDay;
+  st.timeOfDay = tm;
+  ac.maxFuel = 100 * (ld.refitId === 'auxTanks' ? 1.35 : 1);
+  const sf = clamp(ld.fuelRatio ?? .62, .2, .9) * ac.maxFuel;
+  ac.fuel = Math.round(m.id === 'volcanoThermalSurvey' ? Math.min(sf, 38) : sf);
+  const pkg = (1 - clamp(ld.fuelRatio ?? .62, .2, .9)) * 420;
+  ac.massKg = 1480 + ac.fuel * 4.2 + pkg;
   ac.airframe = 100;
   ac.strutHealth = 100;
   ac.wingHealth = 100;
   ac.engineHealth = 100;
-
-  state.weather.crosswindKt = mission.crosswindKt;
-  state.weather.squallIntensity = timeOverride === 'squall' ? 1 : mission.squallIntensity;
-  state.weather.visibility = state.weather.squallIntensity > 0 ? 0.52 : 1.0;
+  st.weather.crosswindKt = m.crosswindKt;
+  st.weather.squallIntensity = tm === 'squall' ? 1 : m.squallIntensity;
+  st.weather.visibility = st.weather.squallIntensity > 0 ? .52 : 1;
+  if (!st.weather.frontEtaSec) {
+    st.weather.frontEtaSec = 158;
+  }
+  return m;
 }

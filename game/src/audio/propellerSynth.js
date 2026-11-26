@@ -1,51 +1,30 @@
-export function createPropellerSynth(audio) {
-  let osc1 = null;
-  let osc2 = null;
-  let gain = null;
-  let started = false;
-
+export function createPropellerSynth(aud) {
+  let o1 = null, o2 = null, g = null, ok = false;
   function init() {
-    if (started) return;
-    const ctx = audio.getContext();
-    const master = audio.getMaster();
-    if (!ctx || !master) return;
-    started = true;
-
-    osc1 = ctx.createOscillator();
-    osc2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    gain = ctx.createGain();
-
-    osc1.type = 'sawtooth';
-    osc2.type = 'triangle';
-    osc1.frequency.value = 54;
-    osc2.frequency.value = 108;
-
-    filter.type = 'lowpass';
-    filter.frequency.value = 240;
-    gain.gain.value = 0.001;
-
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(master);
-
-    osc1.start();
-    osc2.start();
+    if (ok) return;
+    const c = aud.getContext(), m = aud.getMaster();
+    if (!c || !m) return;
+    ok = true;
+    o1 = c.createOscillator();
+    o2 = c.createOscillator();
+    const f = c.createBiquadFilter();
+    g = c.createGain();
+    o1.type = 'sawtooth'; o2.type = 'triangle';
+    o1.frequency.value = 54; o2.frequency.value = 108;
+    f.type = 'lowpass'; f.frequency.value = 240;
+    g.gain.value = .001;
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(m);
+    o1.start(); o2.start();
   }
-
-  function update(ac, active) {
-    const ctx = audio.getContext();
-    if (!ctx) return;
-    if (!started) init();
-    if (!gain || !osc1 || !osc2) return;
-
-    const targetGain = active ? 0.08 + ac.rpm * 0.14 : 0.0001;
-    const baseFreq = 42 + ac.rpm * 64;
-    osc1.frequency.setTargetAtTime(baseFreq, ctx.currentTime, 0.06);
-    osc2.frequency.setTargetAtTime(baseFreq * 1.98, ctx.currentTime, 0.06);
-    gain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.08);
+  function update(ac, act) {
+    const c = aud.getContext();
+    if (!c) return;
+    if (!ok) init();
+    if (!g || !o1 || !o2) return;
+    const t = c.currentTime, bf = 42 + ac.rpm * 64;
+    o1.frequency.setTargetAtTime(bf, t, .06);
+    o2.frequency.setTargetAtTime(bf * 1.98, t, .06);
+    g.gain.setTargetAtTime(act ? .08 + ac.rpm * .14 : .0001, t, .08);
   }
-
   return { update };
 }

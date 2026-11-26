@@ -1,54 +1,29 @@
 import { clamp } from '../core/mathUtils.js';
+import { drawBezel, drawGaugeNeedle } from '../ui/hudThemeTokens.js';
 
-export function drawEngineFuelCluster(ctx, x, y, w, h, ac) {
-  ctx.save();
-  ctx.fillStyle = '#091322';
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 10);
-  ctx.fill();
-  ctx.stroke();
+export function drawEngineFuelCluster(c, x, y, w, h, ac) {
+  c.save(); c.fillStyle = '#091322'; c.strokeStyle = '#334155'; c.lineWidth = 1.8;
+  c.beginPath(); c.roundRect(x, y, w, h, 8); c.fill(); c.stroke();
+  const f = Math.round(clamp((ac.fuel / ac.maxFuel) * 100, 0, 100)), rpm = Math.round(clamp(ac.rpm * 100, 0, 100));
+  [['RPM', rpm, '#38bdf8'], ['FUEL', f, f < 20 ? '#ef4444' : '#f59e0b'], ['FRM', ac.airframe, ac.airframe < 75 ? '#ef4444' : '#34d399']]
+    .forEach(([l, v, col], i) => {
+      const by = y + 10 + i * 21, bx = x + 44, bw = w - 84;
+      c.fillStyle = '#cbd5e1'; c.font = 'bold 9.5px sans-serif'; c.textAlign = 'left'; c.fillText(l, x + 8, by + 9);
+      c.fillStyle = '#1e293b'; c.fillRect(bx, by, bw, 9);
+      c.fillStyle = col; c.fillRect(bx, by, (bw * clamp(v, 0, 100)) / 100, 9);
+      c.fillStyle = '#f8fafc'; c.font = 'bold 11px Consolas,monospace'; c.textAlign = 'right'; c.fillText(`${v}%`, x + w - 8, by + 9);
+    });
+  c.restore();
+}
 
-  const fuelPct = Math.round(clamp((ac.fuel / ac.maxFuel) * 100, 0, 100));
-  const rpmPct = Math.round(clamp(ac.rpm * 100, 0, 100));
-  const bars = [
-    { lbl: 'RPM', val: rpmPct, color: '#38bdf8' },
-    { lbl: 'FUEL', val: fuelPct, color: fuelPct < 20 ? '#ef4444' : '#f59e0b' },
-    { lbl: 'FRAME', val: ac.airframe, color: ac.airframe < 75 ? '#ef4444' : '#34d399' },
-  ];
-
-  bars.forEach((b, idx) => {
-    const by = y + 14 + idx * 24;
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 10px Segoe UI, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(b.lbl, x + 10, by + 9);
-
-    const barX = x + 52;
-    const barW = w - 98;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(barX, by, barW, 10);
-    ctx.fillStyle = b.color;
-    ctx.fillRect(barX, by, (barW * clamp(b.val, 0, 100)) / 100, 10);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 11px Consolas, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${b.val}%`, x + w - 10, by + 9);
-  });
-
-  const gearOn = ac.gearDown;
-  ctx.fillStyle = gearOn ? '#14532d' : '#451a03';
-  ctx.fillRect(x + 10, y + h - 26, (w - 26) / 2, 18);
-  ctx.fillStyle = gearOn ? '#4ade80' : '#fbbf24';
-  ctx.font = 'bold 11px Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(gearOn ? 'GEAR DN' : 'GEAR UP', x + 10 + (w - 26) / 4, y + h - 13);
-
-  ctx.fillStyle = '#172554';
-  ctx.fillRect(x + 16 + (w - 26) / 2, y + h - 26, (w - 26) / 2, 18);
-  ctx.fillStyle = '#7dd3fc';
-  ctx.fillText(`FLAP ${Math.round(ac.flapsDeg)}°`, x + 16 + ((w - 26) * 3) / 4, y + h - 13);
-  ctx.restore();
+export function drawFuelRpmDial(c, cx, cy, r, ac) {
+  const f = Math.round(clamp((ac.fuel / ac.maxFuel) * 100, 0, 100)), s = Math.PI * .75, sp = Math.PI * 1.5;
+  c.save(); drawBezel(c, cx, cy, r);
+  c.beginPath(); c.arc(cx, cy, r - 4, s, s + (f / 100) * sp);
+  c.strokeStyle = f < 20 ? '#ef4444' : '#f59e0b'; c.lineWidth = 3; c.stroke();
+  drawGaugeNeedle(c, cx, cy, s + clamp(ac.rpm, 0, 1) * sp, r - 7, '#38bdf8');
+  c.fillStyle = '#fde68a'; c.font = `bold ${Math.max(9.5, Math.round(r * .32))}px Consolas,monospace`; c.textAlign = 'center';
+  c.fillText(`${f}%`, cx, cy + r * .56);
+  c.fillStyle = '#94a3b8'; c.font = 'bold 8px sans-serif'; c.fillText('FUEL', cx, cy - r * .32);
+  c.restore();
 }

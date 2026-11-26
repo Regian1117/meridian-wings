@@ -3,94 +3,30 @@ export function createHangarDispatchScreen(uiRoot, state, planner, deps) {
 }
 import { MISSIONS } from '../missions/missionRegistry.js';
 import { AIRFRAME_REFITS } from '../progression/airframeRefits.js';
-import { iconMarkup } from './vectorIcons.js';
+import { FLEET_AIRCRAFT } from '../aircraft/aircraftCatalog.js';
+import { iconMarkup as ic } from './vectorIcons.js';
 
-function buildHangarUi(uiRoot, state, planner, { onLaunch }) {
-  const el = document.createElement('section');
-  el.id = 'hangarScreen';
-  el.className = 'mw-panel';
-  el.style.display = 'none';
-  uiRoot.appendChild(el);
-
+function buildHangarUi(uiR, st, pln, { onLaunch }) {
+  const el = document.createElement('section'); el.id = 'hangarScreen'; el.className = 'mw-panel'; el.style.display = 'none'; uiR.appendChild(el);
+  const cd = (a, tg, t, d, on) => `<button class="mw-card ${on ? 'active' : ''}" ${a}><div class="tag">${tg}</div><div class="title">${t}</div><div class="desc">${d}</div></button>`;
+  const mc = (a, tg, b, on) => `<button class="mw-mini-card ${on ? 'active' : ''}" ${a}><div class="tag">${tg}</div><b>${b}</b></button>`;
+  const bind = (s, k, f) => el.querySelectorAll(s).forEach((b) => b.addEventListener('click', () => { f(b.dataset[k]); render(); }));
   function render() {
-    const { metrics } = planner.getSummary();
-    const log = state.logbook;
-    el.innerHTML = `
-      <div class="mw-hdr">
-        <div>
-          <div class="mw-section-label">${iconMarkup('plane')} MERIDIAN KESTREL T-4 · SORTIE DISPATCH</div>
-          <h2 style="margin:0;font-size:22px;">Hangar & Loadout Planner</h2>
-        </div>
-        <div class="mw-kpi-ribbon">6 SORTIES · 3 REFITS · ${log.landings} LANDINGS · BEST ${log.bestScore}</div>
-      </div>
-      <div class="mw-hangar-grid">
-        <div>
-          <div class="mw-section-label">SELECT SORTIE MISSION</div>
-          <div class="mw-mission-list">
-            ${MISSIONS.map((m) => `
-              <button class="mw-card ${state.loadout.missionId === m.id ? 'active' : ''}" data-mission="${m.id}">
-                <div class="tag">${m.code} · ${m.timeOfDay.toUpperCase()}</div>
-                <div class="title">${m.title}</div>
-                <div class="desc">${m.brief}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        <div>
-          <div class="mw-section-label">TIME & WEATHER PRESET</div>
-          <div class="mw-pill-row">
-            ${[['auto', 'Mission Auto'], ['golden', 'Golden Hour'], ['twilight', 'Night City'], ['squall', 'Squall']].map(([id, lbl]) => `
-              <button class="mw-pill ${state.loadout.timeMode === id ? 'active' : ''}" data-time="${id}">${lbl}</button>
-            `).join('')}
-          </div>
-          <div class="mw-slider-box">
-            <div class="mw-section-label">${iconMarkup('fuel')} FUEL VS PAYLOAD TRADEOFF</div>
-            <input id="fuelSlider" type="range" min="0.25" max="0.90" step="0.05" value="${state.loadout.fuelRatio}">
-            <div class="mw-metrics-row">
-              <span>FUEL ${metrics.fuelPct}% (${metrics.rangeNm} NM)</span>
-              <span>CARGO ${metrics.payloadKg} KG (+${metrics.cargoBonusPct}%)</span>
-              <span>CLIMB ${metrics.climbFpm} FPM</span>
-            </div>
-          </div>
-          <div class="mw-section-label">${iconMarkup('wrench')} AIRFRAME REFIT (PICK 1)</div>
-          <div style="display:grid;gap:6px;margin-bottom:8px;">
-            ${AIRFRAME_REFITS.map((r) => `
-              <button class="mw-card ${state.loadout.refitId === r.id ? 'active' : ''}" data-refit="${r.id}">
-                <div class="tag">${r.badge}</div>
-                <div class="title">${r.name}</div>
-                <div class="desc">${r.summary}</div>
-              </button>
-            `).join('')}
-          </div>
-          <button id="btnLaunchSortie" class="mw-btn mw-btn-primary" style="width:100%;font-size:14px;padding:9px 14px;">FLY SORTIE →</button>
-        </div>
-      </div>
-    `;
-
-    el.querySelectorAll('[data-mission]').forEach((b) => b.addEventListener('click', () => {
-      planner.setMission(b.dataset.mission);
-      render();
-    }));
-    el.querySelectorAll('[data-time]').forEach((b) => b.addEventListener('click', () => {
-      planner.setTimeMode(b.dataset.time);
-      render();
-    }));
-    el.querySelectorAll('[data-refit]').forEach((b) => b.addEventListener('click', () => {
-      planner.setRefit(b.dataset.refit);
-      render();
-    }));
-    el.querySelector('#fuelSlider').addEventListener('input', (e) => {
-      planner.setFuelRatio(e.target.value);
-      render();
-    });
-    el.querySelector('#btnLaunchSortie').addEventListener('click', () => onLaunch());
+    const { metrics: mt } = pln.getSummary(), log = st.logbook, ld = st.loadout;
+    el.innerHTML = `<div class="mw-hdr"><h2 style="margin:0;font-size:18px;">Meridian Hangar & Dispatch</h2><div class="mw-kpi-ribbon">6 SORTIES · 3 AIRCRAFT · $${log.credits} · ${log.stars}/${log.maxStars} STARS</div></div>`
+      + `<div class="mw-hangar-grid"><div><div class="mw-section-label">${ic('compass')} SORTIE MISSION</div><div class="mw-mission-list">${MISSIONS.map((m) => cd(`data-mission="${m.id}"`, `${m.code} · ${m.timeOfDay.toUpperCase()}`, m.title, m.brief, ld.missionId === m.id)).join('')}</div>`
+      + `<div class="mw-section-label" style="margin-top:5px;">${ic('plane')} AIRCRAFT FLEET</div><div class="mw-fleet-row">${FLEET_AIRCRAFT.map((a) => mc(`data-craft="${a.id}"`, a.code, a.name.replace(a.code + ' ', ''), ld.aircraftId === a.id)).join('')}</div></div>`
+      + `<div><div class="mw-section-label">TIME & WEATHER</div><div class="mw-pill-row">${[['auto', 'Auto'], ['golden', 'Dusk'], ['twilight', 'Night'], ['squall', 'Squall']].map(([id, l]) => `<button class="mw-pill ${ld.timeMode === id ? 'active' : ''}" data-time="${id}">${l}</button>`).join('')}</div>`
+      + `<div class="mw-slider-box"><div class="mw-section-label">${ic('fuel')} FUEL VS PAYLOAD</div><input id="fuelSlider" type="range" min="0.25" max="0.90" step="0.05" value="${ld.fuelRatio}"><div class="mw-metrics-row"><span>FUEL ${mt.fuelPct}% (${mt.rangeNm} NM)</span><span>CARGO ${mt.payloadKg} KG</span><span>CLIMB ${mt.climbFpm} FPM</span></div></div>`
+      + `<div class="mw-section-label">${ic('wrench')} AIRFRAME REFIT</div><div style="display:grid;gap:5px;margin-bottom:7px;">${AIRFRAME_REFITS.map((r) => cd(`data-refit="${r.id}"`, r.badge, r.name, r.summary, ld.refitId === r.id)).join('')}</div>`
+      + `<button id="btnLaunchSortie" class="mw-btn mw-btn-primary" style="width:100%;"><span class="mw-led"></span>${ic('plane')}FLY SORTIE</button></div></div>`;
+    bind('[data-mission]', 'mission', pln.setMission); bind('[data-craft]', 'craft', pln.setAircraft);
+    bind('[data-time]', 'time', pln.setTimeMode); bind('[data-refit]', 'refit', pln.setRefit);
+    el.querySelector('#fuelSlider').addEventListener('input', (e) => { pln.setFuelRatio(e.target.value); render(); });
+    el.querySelector('#btnLaunchSortie').addEventListener('click', onLaunch);
   }
-
   return {
-    setVisible(visible) {
-      el.style.display = visible ? 'grid' : 'none';
-      if (visible) render();
-    },
+    setVisible(v) { el.style.display = v ? 'grid' : 'none'; if (v) render(); },
     render,
   };
 }

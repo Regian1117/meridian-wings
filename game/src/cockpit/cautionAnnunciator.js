@@ -1,40 +1,41 @@
 import { metersToFeet } from '../core/mathUtils.js';
 
-export function getActiveCautions(state) {
-  const ac = state.aircraft;
-  const pills = [];
-  if (ac.stalling) pills.push({ text: 'STALL · NOSE DOWN', level: 'danger' });
-  if (Math.abs(ac.roll) > 0.72) pills.push({ text: 'BANK ANGLE', level: 'warn' });
-  if (ac.fuel <= 18) pills.push({ text: 'LOW FUEL', level: 'danger' });
-  if (!ac.gearDown && ac.x < 520 && metersToFeet(ac.y) < 340 && !ac.onGround) {
-    pills.push({ text: 'GEAR UP [G]', level: 'warn' });
-  }
-  if (ac.flapsStage === 2 && ac.airspeed * 1.94384 > 118) {
-    pills.push({ text: 'FLAP OVERSPEED', level: 'danger' });
-  }
-  return pills;
+export function getActiveCautions(st) {
+  const ac = st.aircraft;
+  return [
+    { key: 'STALL', lit: ac.stalling, level: 'danger' },
+    { key: 'LOW FUEL', lit: ac.fuel <= 18, level: 'danger' },
+    { key: 'OVER G', lit: ac.gLoad > 1.5, level: 'warn' },
+    { key: 'GUST', lit: (st.weather?.crosswindKt ?? 0) >= 12, level: 'warn' },
+    { key: 'SQUALL', lit: (st.weather?.squallIntensity ?? 0) > .1, level: 'warn' },
+    { key: 'DMG', lit: ac.airframe < 88, level: 'danger' },
+  ];
 }
 
-export function drawCautionAnnunciator(ctx, cx, y, state) {
-  const pills = getActiveCautions(state);
-  if (pills.length === 0) return;
-  ctx.save();
-  let curY = y;
-  for (const pill of pills.slice(0, 3)) {
-    const w = 176;
-    ctx.fillStyle = pill.level === 'danger' ? 'rgba(185, 28, 28, 0.92)' : 'rgba(180, 83, 9, 0.92)';
-    ctx.strokeStyle = pill.level === 'danger' ? '#fca5a5' : '#fde68a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(cx - w / 2, curY, w, 24, 6);
-    ctx.fill();
-    ctx.stroke();
+export function drawCautionAnnunciator(c, cx, y, st) {
+  const act = getActiveCautions(st).filter((t) => t.lit && t.level === 'danger');
+  if (!act.length) return;
+  c.save();
+  act.slice(0, 2).forEach((t, i) => {
+    const py = y + i * 24;
+    c.fillStyle = 'rgba(185,28,28,.9)'; c.strokeStyle = '#fca5a5'; c.lineWidth = 1.3;
+    c.beginPath(); c.roundRect(cx - 58, py, 116, 20, 5); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; c.font = 'bold 10.5px Consolas,monospace'; c.textAlign = 'center'; c.fillText(t.key, cx, py + 14);
+  });
+  c.restore();
+}
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(pill.text, cx, curY + 16);
-    curY += 30;
+export function drawAnnunciatorGrid(c, x, y, st) {
+  const w = 60, h = 20, gap = 4; c.save();
+  getActiveCautions(st).forEach((t, i) => {
+    const tx = x + (i % 3) * (w + gap), ty = y + Math.floor(i / 3) * (h + gap), dn = t.level === 'danger';
+    c.fillStyle = t.lit ? (dn ? '#b91c1c' : '#b45309') : 'rgba(15,23,42,.85)';
+    c.strokeStyle = t.lit ? (dn ? '#fca5a5' : '#fde68a') : '#334155';
+    c.lineWidth = 1.1; c.beginPath(); c.roundRect(tx, ty, w, h, 4); c.fill(); c.stroke();
+    c.fillStyle = t.lit ? '#fff' : '#64748b'; c.font = 'bold 9px Consolas,monospace'; c.textAlign = 'center'; c.fillText(t.key, tx + w / 2, ty + 13);
+  });
+  if (!st.aircraft.gearDown && metersToFeet(st.aircraft.y) < 300) {
+    c.fillStyle = '#fbbf24'; c.font = 'bold 9.5px Consolas,monospace'; c.textAlign = 'left'; c.fillText('CHECK GEAR [G]', x, y + 54);
   }
-  ctx.restore();
+  c.restore();
 }

@@ -1,49 +1,32 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
 export function buildCockpitInterior3D(mats) {
-  const group = new THREE.Group();
-
-  // Matte dark glare-shield placed neatly below horizon line
-  const glareShield = new THREE.Mesh(
-    new THREE.BoxGeometry(1.52, 0.18, 0.72),
-    new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.85, metalness: 0.2 }),
-  );
-  glareShield.position.set(0, 0.2, -1.12);
-
-  // Animated pilot control yoke
-  const yokePivot = new THREE.Group();
-  yokePivot.position.set(0, 0.08, -0.78);
-  const horn = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 18, Math.PI * 1.35), mats.gunmetal);
-  horn.rotation.z = -Math.PI * 0.18;
-  const hub = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.06), mats.vermilion);
-  yokePivot.add(horn, hub);
-
-  // Canopy side pillars angled wide outside/below top HUD telemetry bar
-  const strutMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-  const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.055), strutMat);
-  pillarL.position.set(-0.82, 0.56, -0.82);
-  pillarL.rotation.z = 0.34;
-  pillarL.rotation.x = 0.28;
-
-  const pillarR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.055), strutMat);
-  pillarR.position.set(0.82, 0.56, -0.82);
-  pillarR.rotation.z = -0.34;
-  pillarR.rotation.x = 0.28;
-
-  // Interior cowl visible over windshield
-  const cowlTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.54, 1.45, 14), mats.navy);
-  cowlTop.rotation.x = Math.PI / 2;
-  cowlTop.position.set(0, -0.14, -2.6);
-
-  group.add(glareShield, yokePivot, pillarL, pillarR, cowlTop);
-  group.visible = false;
-
-  function update(controls, visible) {
-    group.visible = visible;
-    if (!visible) return;
-    yokePivot.rotation.z = -controls.roll * 0.65;
-    yokePivot.rotation.x = controls.pitch * 0.22;
-  }
-
-  return { group, update };
+  const grp = new THREE.Group(), sm = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: .6 });
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(1.56, .16, .72), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: .65, metalness: .35 }));
+  gl.position.set(0, .18, -1.12);
+  const yk = new THREE.Group(); yk.position.set(0, .08, -.78);
+  const hrn = new THREE.Mesh(new THREE.TorusGeometry(.18, .025, 8, 18, Math.PI * 1.35), mats.gunmetal);
+  hrn.rotation.z = -Math.PI * .18;
+  yk.add(hrn, new THREE.Mesh(new THREE.BoxGeometry(.16, .09, .06), mats.vermilion));
+  const pG = new THREE.BoxGeometry(.05, .64, .05);
+  const mkP = (x, rz) => {
+    const p = new THREE.Mesh(pG, sm);
+    p.position.set(x, .54, -.82);
+    p.rotation.z = rz;
+    p.rotation.x = .28;
+    return p;
+  };
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(.32, .46, 1.45, 14), mats.navy);
+  cw.rotation.x = Math.PI / 2; cw.position.set(0, -.22, -2.6);
+  grp.add(gl, yk, mkP(-.84, .34), mkP(.84, -.34), cw);
+  grp.visible = false;
+  return {
+    group: grp,
+    update(c, vis) {
+      grp.visible = vis;
+      if (!vis) return;
+      yk.rotation.z = -c.roll * .65;
+      yk.rotation.x = c.pitch * .22;
+    },
+  };
 }

@@ -1,49 +1,34 @@
 import { damp } from '../core/mathUtils.js';
 
-export function createKeyboardFlightControls(state, handlers) {
-  const pressed = new Set();
-
-  function onKeyDown(e) {
-    handlers.onUserInteract();
-    if (e.repeat) return;
-    const code = e.code;
-    pressed.add(code);
-
-    if (code === 'KeyF') handlers.onCycleFlaps();
-    else if (code === 'KeyG') handlers.onToggleGear();
-    else if (code === 'KeyC') handlers.onToggleCamera();
-    else if (code === 'KeyH') handlers.onToggleHangar();
-    else if (code === 'KeyM') handlers.onToggleMute();
-    else if (code === 'Space') {
-      e.preventDefault();
-      handlers.onSpaceAction();
-    }
-  }
-
-  function onKeyUp(e) {
-    pressed.delete(e.code);
-  }
-
+export function createKeyboardFlightControls(st, h) {
+  const prs = new Set(), has = (k) => prs.has(k);
+  const kd = (e) => {
+    h.onUserInteract(); if (e.repeat) return;
+    const c = e.code; prs.add(c);
+    if (c === 'KeyF') h.onCycleFlaps();
+    else if (c === 'KeyG') h.onToggleGear();
+    else if (c === 'KeyC') h.onToggleCamera();
+    else if (c === 'KeyH') h.onToggleHangar();
+    else if (c === 'KeyM') h.onToggleMute();
+    else if (c === 'Space') { e.preventDefault(); h.onSpaceAction(); }
+  };
+  const ku = (e) => prs.delete(e.code);
   function update(dt) {
-    const pitchRaw = (pressed.has('KeyS') || pressed.has('ArrowDown') ? 1 : 0)
-      - (pressed.has('KeyW') || pressed.has('ArrowUp') ? 1 : 0);
-    const rollRaw = (pressed.has('KeyD') || pressed.has('ArrowRight') ? 1 : 0)
-      - (pressed.has('KeyA') || pressed.has('ArrowLeft') ? 1 : 0);
-    const yawRaw = (pressed.has('KeyE') ? 1 : 0) - (pressed.has('KeyQ') ? 1 : 0);
-    const thrRaw = (pressed.has('ShiftLeft') || pressed.has('ShiftRight') || pressed.has('Equal') ? 1 : 0)
-      - (pressed.has('ControlLeft') || pressed.has('ControlRight') || pressed.has('Minus') ? 1 : 0);
-
-    state.controls.pitch = damp(state.controls.pitch, pitchRaw, 12, dt);
-    state.controls.roll = damp(state.controls.roll, rollRaw, 10, dt);
-    state.controls.yaw = damp(state.controls.yaw, yawRaw, 10, dt);
-    state.controls.throttleDelta = thrRaw;
-    state.aircraft.brakes = pressed.has('KeyB');
+    const p = (has('KeyS') || has('ArrowDown') ? 1 : 0) - (has('KeyW') || has('ArrowUp') ? 1 : 0);
+    const r = (has('KeyD') || has('ArrowRight') ? 1 : 0) - (has('KeyA') || has('ArrowLeft') ? 1 : 0);
+    const y = (has('KeyE') ? 1 : 0) - (has('KeyQ') ? 1 : 0);
+    const th = (has('ShiftLeft') || has('ShiftRight') || has('Equal') ? 1 : 0)
+      - (has('ControlLeft') || has('ControlRight') || has('Minus') ? 1 : 0);
+    st.controls.pitch = damp(st.controls.pitch, p, 12, dt);
+    st.controls.roll = damp(st.controls.roll, r, 10, dt);
+    st.controls.yaw = damp(st.controls.yaw, y, 10, dt);
+    st.controls.throttleDelta = th;
+    st.aircraft.brakes = has('KeyB');
   }
-
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
-  return { update, destroy: () => {
-    window.removeEventListener('keydown', onKeyDown);
-    window.removeEventListener('keyup', onKeyUp);
-  } };
+  window.addEventListener('keydown', kd);
+  window.addEventListener('keyup', ku);
+  return {
+    update,
+    destroy() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); },
+  };
 }

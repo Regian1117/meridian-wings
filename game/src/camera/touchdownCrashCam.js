@@ -1,32 +1,27 @@
 export function createTouchdownCrashCam() {
-  const offset = { x: -16, y: 3.2, z: 18 };
-
+  const o = { x: -17.5, y: 3.8, z: 23.5 };
   function setOffset(x, y, z) {
-    offset.x = x;
-    offset.y = y;
-    offset.z = z;
+    o.x = x;
+    o.y = y;
+    o.z = z;
   }
-
-  function update(camera, ac) {
-    camera.up.set(0, 1, 0);
-    camera.fov = 46;
-    camera.updateProjectionMatrix();
-
-    // Frame aircraft on left-midground so right-side Debrief card stays clear
-    const camX = ac.x + offset.x;
-    const camY = Math.max(17.2, ac.y + offset.y);
-    const camZ = ac.z + offset.z;
-    camera.position.set(camX, camY, camZ);
-
-    const lookX = ac.x + 8;
-    const lookY = ac.y + 1.2;
-    const lookZ = ac.z + 4;
-    camera.lookAt(lookX, lookY, lookZ);
+  function update(cam, ac) {
+    cam.up.set(0, 1, 0);
+    cam.fov = 44;
+    cam.updateProjectionMatrix();
+    cam.position.set(
+      ac.x + o.x,
+      Math.max(17.5, ac.y + o.y),
+      ac.z + o.z,
+    );
+    cam.lookAt(ac.x + 15.5, ac.y + 1.1, ac.z + 2.5);
   }
-
   function getOffset() {
-    return { ...offset };
+    return { ...o };
   }
-
-  return { update, setOffset, getOffset };
+  return {
+    update,
+    setOffset,
+    getOffset,
+  };
 }

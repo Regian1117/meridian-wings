@@ -6,25 +6,22 @@ export const NIGHT_HARBOR_APPROACH = {
   crosswindKt: 11,
   squallIntensity: 0,
   fuelStart: 64,
-  brief: 'Fly the blue-hour harbor corridor past the lit bridge and Port Meridian skyline.',
-  spawn: { x: 880, y: 156, z: -430, yaw: 0.72, pitch: -0.02, roll: -0.1, airspeed: 55 },
+  brief: 'Blue-hour bridge and harbor city approach.',
+  spawn: { x: 880, y: 156, z: -430, yaw: .72, pitch: -.02, roll: -.1, airspeed: 55 },
   rings: [
-    { x: 740, y: 136, z: -365, radius: 22, label: 'HARBOR ENTRY' },
-    { x: 580, y: 118, z: -315, radius: 21, label: 'BRIDGE APPROACH' },
-    { x: 420, y: 98, z: -260, radius: 21, label: 'SKYLINE TURN' },
-    { x: 540, y: 78, z: -150, radius: 20, label: 'BAY BASE LEG' },
-    { x: 585, y: 58, z: -38, radius: 19, label: 'LOCALIZER JOIN' },
-    { x: 480, y: 42, z: 0, radius: 18, label: 'PAPI GLIDE' },
-    { x: 370, y: 26, z: 0, radius: 16, label: 'RWY 27 FLARE' },
-  ],
+    [740, 136, -365, 22, 'HARBOR ENTRY'],
+    [640, 104, -275, 21, 'BRIDGE APPROACH'],
+    [495, 58, -188, 21, 'SKYLINE TURN'],
+    [410, 46, -120, 20, 'BAY BASE LEG'],
+    [540, 46, -36, 19, 'LOCALIZER JOIN'],
+    [470, 36, 0, 18, 'PAPI GLIDE'],
+    [370, 24, 0, 16, 'RWY 27 FLARE'],
+  ].map(([x, y, z, radius, label]) => ({ x, y, z, radius, label })),
 };
 
 export function buildNightHarborRings() {
-  return NIGHT_HARBOR_APPROACH.rings.map((r, index) => ({
-    ...r,
-    index,
-    passed: false,
-    missed: false,
-    isFinal: index === NIGHT_HARBOR_APPROACH.rings.length - 1,
+  const rs = NIGHT_HARBOR_APPROACH.rings;
+  return rs.map((r, index) => ({
+    ...r, index, passed: false, missed: false, isFinal: index === rs.length - 1,
   }));
 }

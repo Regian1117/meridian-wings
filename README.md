@@ -4,7 +4,7 @@
 [![Rank](https://make.fun/badge/best-flight-game-20261126-0057/Regian1117/meridian-wings/rank.svg)](https://make.fun/bounty/best-flight-game-20261126-0057/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
 [![Reward](https://make.fun/badge/best-flight-game-20261126-0057/Regian1117/meridian-wings/reward.svg)](https://make.fun/bounty/best-flight-game-20261126-0057?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
 
-**Meridian Wings: Archipelago Sorties** is a 100% offline Three.js 3D flight simulation game starring the *Meridian Kestrel T-4* utility turboprop across a sculpted volcanic archipelago, red-rock canyon corridor, illuminated *Port Meridian* waterfront skyline, suspension bridge, lighthouse, and Runway 27 coastal airport.
+**Meridian Wings: Archipelago Sorties** is a 100% offline Three.js 3D flight simulation game featuring the *Meridian Heron T-4* (`MW-04`), *MW-08 Albatross*, and *MW-12 Condor* across a coastal volcanic archipelago, red-rock canyon corridor, illuminated *Port Meridian* waterfront skyline, suspension bridge, lighthouse, and Runway 27 coastal airport.
 
 ## Key Features
 - **6 Distinct Sorties**: *Redstone Canyon Slalom*, *Port Meridian Night Lights*, *Meridian Heavy Cargo*, *Beacon Shoal Crosswind*, *Caldera Thermal Survey*, and *Squall Line Rescue*.

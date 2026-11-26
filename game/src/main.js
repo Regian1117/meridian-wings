@@ -42,153 +42,56 @@ import { createGameState } from './core/state.js';
 import { createEventBus } from './core/eventBus.js';
 import { createGameLoop } from './core/loop.js';
 
-const glCanvas = document.getElementById('glCanvas');
-const hudCanvas = document.getElementById('hudCanvas');
-const uiRoot = document.getElementById('uiRoot');
-const hudCtx = hudCanvas.getContext('2d');
-const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
-renderer.shadowMap.enabled = true;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.25, 6500);
-const state = createGameState(1);
-const events = createEventBus();
-const textures = createProceduralPbrTextures();
-const world = createWorldCoordinator(scene, textures, state.seed);
-const acMats = createAircraftMaterials();
-const fuselage = buildFuselageAssembly(acMats);
-const wings = buildWingsAndControlSurfaces(acMats);
-const propRig = buildPropellerEngineRig(acMats, textures);
-const gearRig = buildLandingGearAssembly(acMats);
-const cockpit3D = buildCockpitInterior3D(acMats);
-const navLights = buildNavStrobeLights();
-const smokeVfx = createContrailsAndSmokeVfx(scene);
-const sparkVfx = createCrashDebrisSparks(scene);
-const aircraftGroup = new THREE.Group();
-aircraftGroup.rotation.order = 'YXZ';
-aircraftGroup.add(fuselage.group, wings.group, propRig.group, gearRig.group, cockpit3D.group, navLights.group);
-scene.add(aircraftGroup);
-
-const chaseCam = createChaseCameraRig();
-const cockpitCam = createCockpitCameraRig();
-const hangarCam = createHangarOrbitCam();
-const debriefCam = createTouchdownCrashCam();
-const shakeRig = createCameraShakeJuice();
-const audio = createAudioEngine(state);
-const propSynth = createPropellerSynth(audio);
-const alarms = createWindAndStallAlarms(audio);
-createTouchdownCrashSfx(audio, events);
-createRadioBeepSynth(audio, events);
-
-const planner = createHangarLoadoutPlanner(state);
-const logbook = createPilotLogbook(state);
-logbook.load();
-const missionDirector = createMissionDirector(state, events);
-missionDirector.bindModules({ getMissionById, stepRingGateTracker, evaluatePapiGlideslope, gradeLandingOutcome, applySortieDecisions });
-bindAtcRadioComms(state, events);
-
-let ringInfo = { activeRingObj: null, distanceM: 0, bearingDeg: 270 };
-let papiInfo = { angleDeg: 4.0, lamps: ['W', 'W', 'R', 'R'], status: 'ON GLIDE' };
-const syncScreens = () => {
-  titleUi.setVisible(state.mode === 'title');
-  hangarUi.setVisible(state.mode === 'hangar');
-  debriefUi.setVisible(state.mode === 'debrief');
-};
-const launchMission = (id = state.loadout.missionId) => {
-  missionDirector.startSortie(id);
-  state.mode = 'flying';
-  state.cameraMode = state.cameraMode === 'cockpit' ? 'cockpit' : 'chase';
-  syncScreens();
-};
-const titleUi = createTitleStartScreen(uiRoot, {
-  onStartFlight: () => { audio.unlock(); state.mode = 'flying'; syncScreens(); },
-  onOpenHangar: () => { audio.unlock(); state.mode = 'hangar'; state.cameraMode = 'hangar'; syncScreens(); },
+const el = (id) => document.getElementById(id), glC = el('glCanvas'), hudC = el('hudCanvas'), uiR = el('uiRoot'), hCtx = hudC.getContext('2d');
+const ren = new THREE.WebGLRenderer({ canvas: glC, antialias: true, powerPreference: 'high-performance' });
+ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.06; ren.shadowMap.enabled = true;
+const scn = new THREE.Scene(), cam = new THREE.PerspectiveCamera(54, 16 / 9, .25, 6500), st = createGameState(1), ev = createEventBus(), tex = createProceduralPbrTextures();
+const wld = createWorldCoordinator(scn, tex, st.seed), mts = createAircraftMaterials();
+const [fus, wng, prp, ger, ckp, nav] = [buildFuselageAssembly(mts, tex), buildWingsAndControlSurfaces(mts), buildPropellerEngineRig(mts, tex), buildLandingGearAssembly(mts), buildCockpitInterior3D(mts), buildNavStrobeLights(tex)];
+const [smk, spk] = [createContrailsAndSmokeVfx(scn, tex), createCrashDebrisSparks(scn)], acG = new THREE.Group();
+acG.rotation.order = 'YXZ'; acG.add(fus.group, wng.group, prp.group, ger.group, ckp.group, nav.group); scn.add(acG);
+const [cC, pC, hC, dC, shk] = [createChaseCameraRig(), createCockpitCameraRig(), createHangarOrbitCam(), createTouchdownCrashCam(), createCameraShakeJuice()];
+const aud = createAudioEngine(st), [pS, alm] = [createPropellerSynth(aud), createWindAndStallAlarms(aud)];
+createTouchdownCrashSfx(aud, ev); createRadioBeepSynth(aud, ev);
+const [pln, log, dir] = [createHangarLoadoutPlanner(st), createPilotLogbook(st), createMissionDirector(st, ev)];
+log.load(); dir.bindModules({ getMissionById, stepRingGateTracker, evaluatePapiGlideslope, gradeLandingOutcome, applySortieDecisions }); bindAtcRadioComms(st, ev);
+let rI = { activeRingObj: null, distanceM: 0, bearingDeg: 270 }, pI = { angleDeg: 4, lamps: ['W', 'W', 'R', 'R'], status: 'ON GLIDE' };
+const sync = () => { tU.setVisible(st.mode === 'title'); hU.setVisible(st.mode === 'hangar'); dU.setVisible(st.mode === 'debrief'); };
+const launch = (id = st.loadout.missionId) => { dir.startSortie(id); st.mode = 'flying'; st.cameraMode = st.cameraMode === 'cockpit' ? 'cockpit' : 'chase'; sync(); };
+const tU = createTitleStartScreen(uiR, { onStartFlight: () => { aud.unlock(); st.mode = 'flying'; sync(); }, onOpenHangar: () => { aud.unlock(); st.mode = 'hangar'; st.cameraMode = 'hangar'; sync(); } });
+const hU = createHangarDispatchScreen(uiR, st, pln, { onLaunch: () => { aud.unlock(); launch(); } });
+const dU = createDebriefIncidentScreen(uiR, st, pln, { onNextSortie: () => { aud.unlock(); launch(st.loadout.missionId); }, onRetry: () => { aud.unlock(); launch(st.mission.id); }, onOpenHangar: () => { aud.unlock(); st.mode = 'hangar'; st.cameraMode = 'hangar'; sync(); } });
+ev.on('mission:ended', (d) => { log.recordOutcome(st.mission.id, d); if (d.grade === 'CRASH' || d.airframeDelta < 0) { spk.emitSparks(st.aircraft.x, st.aircraft.y - 1.2, st.aircraft.z, 12); shk.addTrauma(.75); } sync(); });
+const kb = createKeyboardFlightControls(st, {
+  onUserInteract: () => aud.unlock(), onCycleFlaps: () => cycleFlaps(st.aircraft, ev), onToggleGear: () => toggleGear(st.aircraft, ev),
+  onToggleCamera: () => { if (st.mode === 'flying' || st.mode === 'title') st.cameraMode = st.cameraMode === 'cockpit' ? 'chase' : 'cockpit'; },
+  onToggleHangar: () => { if (st.mode === 'hangar') return launch(); st.mode = 'hangar'; st.cameraMode = 'hangar'; Object.assign(st.aircraft, { x: -95, y: 16.4, z: -36, yaw: .65, pitch: .02, roll: 0 }); sync(); },
+  onToggleMute: () => aud.toggleMute(),
+  onSpaceAction: () => { const m = st.mode; if (m === 'title') { st.mode = 'flying'; sync(); } else if (m === 'flying') st.mode = 'paused'; else if (m === 'paused') st.mode = 'flying'; else if (m === 'debrief') launch(getNextMissionId(st.mission.id)); },
 });
-const hangarUi = createHangarDispatchScreen(uiRoot, state, planner, { onLaunch: () => { audio.unlock(); launchMission(); } });
-const debriefUi = createDebriefIncidentScreen(uiRoot, state, {
-  onNextSortie: () => { audio.unlock(); launchMission(getNextMissionId(state.mission.id)); },
-  onRetry: () => { audio.unlock(); launchMission(state.mission.id); },
-  onOpenHangar: () => { audio.unlock(); state.mode = 'hangar'; state.cameraMode = 'hangar'; syncScreens(); },
-});
-events.on('mission:ended', (debrief) => {
-  logbook.recordOutcome(state.mission.id, debrief);
-  if (debrief.grade === 'CRASH' || debrief.airframeDelta < 0) {
-    sparkVfx.emitSparks(state.aircraft.x, state.aircraft.y - 1.2, state.aircraft.z, 12);
-    shakeRig.addTrauma(0.75);
-  }
-  syncScreens();
-});
-
-const keyboard = createKeyboardFlightControls(state, {
-  onUserInteract: () => audio.unlock(),
-  onCycleFlaps: () => cycleFlaps(state.aircraft, events),
-  onToggleGear: () => toggleGear(state.aircraft, events),
-  onToggleCamera: () => { if (state.mode === 'flying' || state.mode === 'title') state.cameraMode = state.cameraMode === 'cockpit' ? 'chase' : 'cockpit'; },
-  onToggleHangar: () => {
-    if (state.mode === 'hangar') return launchMission();
-    state.mode = 'hangar'; state.cameraMode = 'hangar';
-    Object.assign(state.aircraft, { x: -95, y: 16.4, z: -36, yaw: 0.65, pitch: 0.02, roll: 0 });
-    syncScreens();
-  },
-  onToggleMute: () => audio.toggleMute(),
-  onSpaceAction: () => {
-    if (state.mode === 'title') { state.mode = 'flying'; syncScreens(); }
-    else if (state.mode === 'flying') state.mode = 'paused';
-    else if (state.mode === 'paused') state.mode = 'flying';
-    else if (state.mode === 'debrief') launchMission(getNextMissionId(state.mission.id));
-  },
-});
-createMouseYokeController(glCanvas, state, () => audio.unlock());
-const resize = () => {
-  const w = window.innerWidth; const h = window.innerHeight;
-  renderer.setSize(w, h, false); hudCanvas.width = w; hudCanvas.height = h;
-  camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
-};
-window.addEventListener('resize', resize);
-resize();
-missionDirector.startSortie('canyonRingTrial');
-state.mode = 'title';
-const activeShot = applyShotQuery(state, { missionDirector, smokeVfx, sparkVfx });
-syncScreens();
-
+createMouseYokeController(glC, st, () => aud.unlock());
+const rsz = () => { const [w, h] = [window.innerWidth, window.innerHeight]; ren.setSize(w, h, false); hudC.width = w; hudC.height = h; cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); };
+window.addEventListener('resize', rsz); rsz(); dir.startSortie('canyonRingTrial'); st.mode = 'title';
+const shot = applyShotQuery(st, { missionDirector: dir, smokeVfx: smk, sparkVfx: spk }); sync();
 const loop = createGameLoop(
   (dt) => {
-    state.elapsed += dt; state.frameCount++; keyboard.update(dt);
-    if (state.mode === 'flying') {
-      const outcome = activeShot ? null : stepFlightPhysics(state, dt, world, events);
-      const res = missionDirector.updateMission(dt, outcome);
-      ringInfo = res.ringInfo; papiInfo = res.papi;
-    } else if (state.mode === 'title') {
-      state.aircraft.x = 760 - Math.sin(state.elapsed * 0.08) * 40;
-      state.aircraft.roll = 0.16 + Math.sin(state.elapsed * 0.6) * 0.04;
-      state.aircraft.propAngle = (state.aircraft.propAngle + 42 * dt) % (Math.PI * 2);
-      papiInfo = evaluatePapiGlideslope(state.aircraft);
-    } else papiInfo = evaluatePapiGlideslope(state.aircraft);
-    smokeVfx.update(state.aircraft, dt); sparkVfx.update(dt);
-    propSynth.update(state.aircraft, state.mode === 'flying');
-    alarms.update(state.aircraft, dt, state.mode === 'flying');
+    const ac = st.aircraft, fly = st.mode === 'flying'; st.elapsed += dt; st.frameCount++; kb.update(dt);
+    if (fly) { const r = dir.updateMission(dt, shot ? null : stepFlightPhysics(st, dt, wld, ev)); rI = r.ringInfo; pI = r.papi; }
+    else { if (st.mode === 'title') { ac.x = 760 - Math.sin(st.elapsed * .08) * 40; ac.roll = .16 + Math.sin(st.elapsed * .6) * .04; ac.propAngle = (ac.propAngle + 42 * dt) % (Math.PI * 2); } pI = evaluatePapiGlideslope(ac); }
+    smk.update(ac, dt, Boolean(shot)); spk.update(dt); pS.update(ac, fly); alm.update(ac, dt, fly);
   },
   (dt) => {
-    world.updateWorld(dt, state);
-    const ac = state.aircraft;
-    aircraftGroup.position.set(ac.x, ac.y, ac.z);
-    aircraftGroup.rotation.set(ac.pitch, ac.yaw, -ac.roll);
-    fuselage.rudderPivot.rotation.y = state.controls.yaw * 0.4;
-    wings.updateSurfaces(ac, state.controls); propRig.update(ac); gearRig.update(ac.gearProgress);
-    const inCockpit = state.cameraMode === 'cockpit';
-    fuselage.group.visible = !inCockpit; cockpit3D.update(state.controls, inCockpit);
-    navLights.update(state.elapsed, ac.gearDown, state.timeOfDay);
-    const shake = shakeRig.update(ac, state.elapsed, dt);
-    if (inCockpit) cockpitCam.update(camera, aircraftGroup, ac, shake);
-    else if (state.cameraMode === 'hangar') hangarCam.update(camera, dt, activeShot === '3' ? 0.78 : null);
-    else if (state.cameraMode === 'debrief') debriefCam.update(camera, ac);
-    else { cockpitCam.resetUp(camera); chaseCam.update(camera, ac, shake, dt, state.frameCount < 3); }
-    renderer.render(scene, camera);
-    drawHud(hudCtx, hudCanvas.width, hudCanvas.height, state, ringInfo, papiInfo);
+    wld.updateWorld(dt, st); const ac = st.aircraft, inC = st.cameraMode === 'cockpit';
+    acG.position.set(ac.x, ac.y, ac.z); acG.rotation.set(ac.pitch, ac.yaw, -ac.roll);
+    fus.rudderPivot.rotation.y = st.controls.yaw * .4; wng.updateSurfaces(ac, st.controls); prp.update(ac, inC); ger.update(ac.gearProgress);
+    fus.group.visible = !inC; ckp.update(st.controls, inC); nav.update(st.elapsed, ac.gearDown, st.timeOfDay);
+    const sk = shk.update(ac, st.elapsed, dt);
+    if (inC) pC.update(cam, acG, ac, sk);
+    else if (st.cameraMode === 'hangar') hC.update(cam, dt, shot === '3' ? .78 : null);
+    else if (st.cameraMode === 'debrief') dC.update(cam, ac);
+    else { pC.resetUp(cam); cC.update(cam, ac, sk, dt, st.frameCount < 3); }
+    ren.render(scn, cam); drawHud(hCtx, hudC.width, hudC.height, st, rI, pI);
   },
 );
-if (typeof window !== 'undefined') window.__MERIDIAN = { state, launchMission, loop };
+if (typeof window !== 'undefined') window.__MERIDIAN = { state: st, launchMission: launch, loop };
 loop.renderImmediate(); loop.renderImmediate(); loop.start();

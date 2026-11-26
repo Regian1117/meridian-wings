@@ -6,6 +6,10 @@ export function createHangarLoadoutPlanner(state) {
     state.loadout.missionId = missionId;
   }
 
+  function setAircraft(aircraftId) {
+    state.loadout.aircraftId = aircraftId;
+  }
+
   function setTimeMode(timeMode) {
     state.loadout.timeMode = timeMode;
     if (timeMode !== 'auto') state.timeOfDay = timeMode;
@@ -20,12 +24,9 @@ export function createHangarLoadoutPlanner(state) {
   }
 
   function getSummary() {
-    const metrics = computeFuelPayloadMetrics(state.loadout.fuelRatio, state.loadout.refitId);
-    return {
-      ...state.loadout,
-      metrics,
-    };
+    const metrics = computeFuelPayloadMetrics(state.loadout.fuelRatio, state.loadout.refitId, state.loadout.aircraftId);
+    return { ...state.loadout, metrics };
   }
 
-  return { setMission, setTimeMode, setFuelRatio, setRefit, getSummary };
+  return { setMission, setAircraft, setTimeMode, setFuelRatio, setRefit, getSummary };
 }

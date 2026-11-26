@@ -1,40 +1,46 @@
 export function drawCockpitDeckOverlay(ctx, w, h, state, ringInfo) {
-  return renderCockpitDeck(ctx, w, h, state, ringInfo);
+  return renderDeck(ctx, w, h, state, ringInfo);
 }
 import { drawAirspeedDial } from '../cockpit/airspeedTape.js';
 import { drawAttitudeHorizon } from '../cockpit/attitudeHorizonGauge.js';
-import { drawAltitudeVsiDial } from '../cockpit/altitudeVsiTape.js';
+import { drawAltitudeVsiDial, drawVsiGDial } from '../cockpit/altitudeVsiTape.js';
 import { drawHeadingCompass } from '../cockpit/headingCompassBug.js';
-import { drawEngineFuelCluster } from '../cockpit/engineFuelCluster.js';
+import { drawFuelRpmDial } from '../cockpit/engineFuelCluster.js';
 
-function renderCockpitDeck(ctx, w, h, state, ringInfo) {
-  const deckH = Math.round(Math.min(188, h * 0.28));
-  const deckY = h - deckH;
-  const ac = state.aircraft;
-
-  ctx.save();
-  const grad = ctx.createLinearGradient(0, deckY - 12, 0, h);
-  grad.addColorStop(0, 'rgba(10, 18, 32, 0.92)');
-  grad.addColorStop(1, 'rgba(6, 12, 22, 0.98)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, deckY, w, deckH);
-
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, deckY);
-  ctx.lineTo(w, deckY);
-  ctx.stroke();
-
-  const dialR = Math.min(64, Math.floor((deckH - 22) * 0.5));
-  const cy = deckY + deckH * 0.52;
-  const spanW = Math.min(w - 40, 880);
-  const startX = (w - spanW) / 2;
-
-  drawAirspeedDial(ctx, startX + spanW * 0.1, cy, dialR, ac);
-  drawAttitudeHorizon(ctx, startX + spanW * 0.3, cy, dialR + 4, ac);
-  drawAltitudeVsiDial(ctx, startX + spanW * 0.5, cy, dialR, ac);
-  drawHeadingCompass(ctx, startX + spanW * 0.7, cy, dialR, ac, ringInfo?.bearingDeg ?? 270);
-  drawEngineFuelCluster(ctx, startX + spanW * 0.81, cy - dialR, Math.min(185, spanW * 0.21), dialR * 2, ac);
-  ctx.restore();
+function renderDeck(c, w, h, s, rI) {
+  const dH = Math.round(Math.min(198, h * .31)), dY = h - dH, ac = s.aircraft, qY = dY + 34;
+  const rR = (x, y, ww, hh, f, st) => { c.fillStyle = f; c.strokeStyle = st; c.beginPath(); c.roundRect(x, y, ww, hh, 7); c.fill(); c.stroke(); };
+  const txt = (t, x, y, cl, al = 'center', sz = 9) => { c.fillStyle = cl; c.font = `bold ${sz}px Consolas,monospace`; c.textAlign = al; c.fillText(t, x, y); };
+  c.save();
+  const g = c.createLinearGradient(0, dY, 0, h);
+  g.addColorStop(0, '#1e293b'); g.addColorStop(.14, '#0f172a'); g.addColorStop(1, '#060c17');
+  c.fillStyle = g; c.fillRect(0, dY, w, dH);
+  c.strokeStyle = '#64748b'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, dY); c.lineTo(w, dY); c.stroke();
+  ['CITY CORRIDOR', `FLAPS ${Math.round(ac.flapsDeg)}°`, 'PORT TWR · CLEAR', `FUEL ${Math.round((ac.fuel / ac.maxFuel) * 100)}%`].forEach((p, i) => {
+    const px = w / 2 - 230 + i * 118;
+    c.fillStyle = '#040b16'; c.strokeStyle = i === 0 ? '#38bdf8' : '#f59e0b'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(px, dY + 7, 110, 19, 4); c.fill(); c.stroke();
+    txt(p, px + 55, dY + 20, i === 0 ? '#7dd3fc' : '#fde68a', 'center', 10);
+  });
+  c.lineWidth = 1.4; rR(20, qY, 88, dH - 46, '#09111e', '#475569');
+  [['THR', ac.throttle, '#ef4444', 45], ['FLAP', ac.flapsDeg / 30, '#f59e0b', 82]].forEach(([l, v, col, ox]) => {
+    c.fillStyle = '#020617'; c.fillRect(ox - 5, qY + 14, 10, dH - 84);
+    c.fillStyle = col; c.fillRect(ox - 11, qY + 14 + (1 - v) * (dH - 98), 22, 13);
+    txt(l, ox, qY + dH - 54, '#cbd5e1');
+  });
+  const r = Math.min(48, Math.floor((dH - 52) * .48)), cy = dY + 32 + (dH - 38) * .5, sw = Math.min(w - 244, 720), sx = (w - sw) / 2;
+  [drawAirspeedDial, drawAttitudeHorizon, drawAltitudeVsiDial, (x, a, b, rad, cr) => drawHeadingCompass(x, a, b, rad, cr, rI?.bearingDeg ?? 270), drawFuelRpmDial, drawVsiGDial]
+    .forEach((fn, i) => fn(c, sx + sw * (.08 + i * .17), cy, i === 1 ? r + 2 : r, ac));
+  const rx = w - 114;
+  rR(rx, qY, 94, dH - 46, '#09111e', '#475569');
+  c.fillStyle = '#334155'; c.fillRect(rx + 12, qY + 12, 16, dH - 78);
+  for (let ty = qY + 16; ty < qY + dH - 70; ty += 8) { c.fillStyle = '#94a3b8'; c.fillRect(rx + 12, ty, 16, 2); }
+  txt('TRIM', rx + 20, qY + dH - 54, '#cbd5e1');
+  [['NAV', '#34d399', 0], ['GEAR', ac.gearDown ? '#34d399' : '#f59e0b', 1], ['STRB', '#38bdf8', 2]].forEach(([l, col, i]) => {
+    const sy = qY + 18 + i * 34;
+    c.fillStyle = col; c.beginPath(); c.arc(rx + 52, sy, 3.8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#cbd5e1'; c.fillRect(rx + 62, sy - 5, 16, 11);
+    txt(l, rx + 42, sy + 14, '#e2e8f0', 'left');
+  });
+  c.restore();
 }

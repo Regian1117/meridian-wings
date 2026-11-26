@@ -1,9 +1,9 @@
 export function getMissionById(id) {
   return MISSIONS.find((m) => m.id === id) || MISSIONS[0];
 }
-export function getNextMissionId(currentId) {
-  const idx = MISSIONS.findIndex((m) => m.id === currentId);
-  return MISSIONS[(idx + 1) % MISSIONS.length].id;
+export function getNextMissionId(cur) {
+  const i = MISSIONS.findIndex((m) => m.id === cur);
+  return MISSIONS[(i + 1) % MISSIONS.length].id;
 }
 import { CANYON_RING_TRIAL, buildCanyonRings } from './canyonRingTrial.js';
 import { NIGHT_HARBOR_APPROACH, buildNightHarborRings } from './nightHarborApproach.js';
@@ -22,12 +22,7 @@ export const MISSIONS = [
 ];
 
 export function listMissionSummaries() {
-  return MISSIONS.map((m) => ({
-    id: m.id,
-    code: m.code,
-    title: m.title,
-    timeOfDay: m.timeOfDay,
-    crosswindKt: m.crosswindKt,
-    ringsCount: m.rings.length,
+  return MISSIONS.map(({ id, code, title, timeOfDay, crosswindKt, rings }) => ({
+    id, code, title, timeOfDay, crosswindKt, ringsCount: rings.length,
   }));
 }

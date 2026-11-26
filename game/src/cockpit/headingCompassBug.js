@@ -1,53 +1,37 @@
 import { DEG_TO_RAD, headingFromYaw } from '../core/mathUtils.js';
+import { drawBezel } from '../ui/hudThemeTokens.js';
 
-export function drawHeadingCompass(ctx, cx, cy, r, ac, bearingDeg = 270) {
+export function drawHeadingCompass(c, cx, cy, r, ac, brg = 270) {
   const hdg = Math.round(headingFromYaw(ac.yaw));
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#091322';
-  ctx.fill();
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = '#334155';
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-hdg * DEG_TO_RAD);
-
-  const labels = [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']];
-  for (let d = 0; d < 360; d += 30) {
-    const a = (d - 90) * DEG_TO_RAD;
-    ctx.strokeStyle = d % 90 === 0 ? '#f8fafc' : '#64748b';
-    ctx.lineWidth = d % 90 === 0 ? 2 : 1.2;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * (r - 12), Math.sin(a) * (r - 12));
-    ctx.lineTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4));
-    ctx.stroke();
+  c.save(); drawBezel(c, cx, cy, r); c.save(); c.translate(cx, cy); c.rotate(-hdg * DEG_TO_RAD);
+  c.font = 'bold 8.5px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [d, l] of [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']]) {
+    const a = (d - 90) * DEG_TO_RAD; c.fillStyle = l === 'N' ? '#ef4444' : '#cbd5e1';
+    c.fillText(l, Math.cos(a) * (r - 9), Math.sin(a) * (r - 9));
   }
-  ctx.font = 'bold 11px Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const [deg, lbl] of labels) {
-    const a = (deg - 90) * DEG_TO_RAD;
-    ctx.fillStyle = lbl === 'N' ? '#ef4444' : '#e2e8f0';
-    ctx.fillText(lbl, Math.cos(a) * (r - 22), Math.sin(a) * (r - 22));
+  const ba = (brg - 90) * DEG_TO_RAD;
+  c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(Math.cos(ba) * (r - 4), Math.sin(ba) * (r - 4), 3.5, 0, Math.PI * 2); c.fill();
+  c.restore(); c.fillStyle = '#040a14'; c.fillRect(cx - r * .52, cy - 9, r * 1.04, 18);
+  c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2; c.strokeRect(cx - r * .52, cy - 9, r * 1.04, 18);
+  c.fillStyle = '#f8fafc'; c.font = `bold ${Math.max(10, Math.round(r * .34))}px Consolas,monospace`; c.textAlign = 'center';
+  c.fillText(`${String(hdg).padStart(3, '0')}°`, cx, cy + 4); c.restore();
+}
+
+export function drawHeadingTape(c, cx, y, w, ac, brg = 270) {
+  const hdg = Math.round(headingFromYaw(ac.yaw)), h = 32, x = cx - w / 2;
+  c.save(); c.fillStyle = 'rgba(8,17,32,.84)'; c.strokeStyle = 'rgba(148,163,184,.38)'; c.lineWidth = 1.2;
+  c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill(); c.stroke();
+  c.save(); c.beginPath(); c.rect(x + 6, y, w - 12, h); c.clip();
+  for (let off = -45; off <= 45; off += 15) {
+    const d = ((Math.round((hdg + off) / 15) * 15) % 360 + 360) % 360;
+    const tx = cx + (((d - hdg + 540) % 360) - 180) * 4;
+    if (Math.abs(tx - cx) < 34) continue;
+    c.fillStyle = d === 270 ? '#7dd3fc' : '#cbd5e1'; c.font = 'bold 10px Consolas,monospace'; c.textAlign = 'center';
+    c.fillText(String(d).padStart(3, '0'), tx, y + 14);
   }
-
-  const bugA = (bearingDeg - 90) * DEG_TO_RAD;
-  ctx.fillStyle = '#38bdf8';
-  ctx.beginPath();
-  ctx.arc(Math.cos(bugA) * (r - 8), Math.sin(bugA) * (r - 8), 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = '#040a14';
-  ctx.fillRect(cx - r * 0.44, cy - 11, r * 0.88, 22);
-  ctx.strokeStyle = '#38bdf8';
-  ctx.strokeRect(cx - r * 0.44, cy - 11, r * 0.88, 22);
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 14px Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${String(hdg).padStart(3, '0')}°`, cx, cy + 5);
-  ctx.restore();
+  c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(cx + (((brg - hdg + 540) % 360) - 180) * 4, y + h - 5, 3.2, 0, Math.PI * 2); c.fill();
+  c.restore(); c.fillStyle = '#040b16'; c.fillRect(cx - 30, y + 2, 60, 24);
+  c.strokeStyle = '#38bdf8'; c.lineWidth = 1.6; c.strokeRect(cx - 30, y + 2, 60, 24);
+  c.fillStyle = '#f8fafc'; c.font = 'bold 13px Consolas,monospace'; c.textAlign = 'center';
+  c.fillText(`${String(hdg).padStart(3, '0')}°`, cx, y + 18); c.restore();
 }

@@ -1,72 +1,34 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
 export function createOceanSurface(scene) {
-  const uniforms = {
-    uTime: { value: 0 },
-    uDeepColor: { value: new THREE.Color(0x0b3b54) },
-    uShallowColor: { value: new THREE.Color(0x16697a) },
-    uSunColor: { value: new THREE.Color(0xfbd38d) },
-    uSunDir: { value: new THREE.Vector3(0.62, 0.28, 0.38).normalize() },
+  const u = {
+    uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x0c344d) }, uShal: { value: new THREE.Color(0x1b7a85) },
+    uSun: { value: new THREE.Color(0xffcfa0) }, uDir: { value: new THREE.Vector3(-.82, .19, .26).normalize() }, uGlow: { value: 0 },
   };
-
   const mat = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `
-      uniform float uTime;
-      varying vec3 vWorldPos;
-      void main() {
-        vec3 p = position;
-        p.y += sin(p.x * 0.04 + uTime * 1.4) * 0.22 + cos(p.z * 0.05 + uTime * 1.1) * 0.18;
-        vec4 wp = modelMatrix * vec4(p, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform vec3 uDeepColor;
-      uniform vec3 uShallowColor;
-      uniform vec3 uSunColor;
-      uniform vec3 uSunDir;
-      varying vec3 vWorldPos;
-      void main() {
-        float wave = sin(vWorldPos.x * 0.09 + uTime * 1.8) * cos(vWorldPos.z * 0.08 - uTime * 1.3);
-        vec3 n = normalize(vec3(wave * 0.14, 1.0, cos(vWorldPos.x * 0.07 + uTime) * 0.12));
-        vec3 viewDir = normalize(cameraPosition - vWorldPos);
-        float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.0);
-        vec3 halfV = normalize(normalize(uSunDir) + viewDir);
-        float spec = pow(max(dot(n, halfV), 0.0), 64.0);
-        vec3 col = mix(uDeepColor, uShallowColor, 0.35 + wave * 0.15 + fresnel * 0.35);
-        col += uSunColor * (spec * 0.85 + fresnel * 0.2);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
+    uniforms: u,
+    vertexShader: `uniform float uTime;varying vec3 vW;void main(){vec3 p=position;p.y+=sin(p.x*.048+uTime*1.6)*.22+cos(p.z*.058-uTime*1.3)*.18;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform float uTime,uGlow;uniform vec3 uDeep,uShal,uSun,uDir;varying vec3 vW;
+float isl(vec2 p,vec2 c,vec2 r){return length((p-c)/r);}
+void main(){float w1=sin(vW.x*.12+uTime*2.1)*cos(vW.z*.1-uTime*1.5),w2=cos(vW.x*.25-uTime*1.8)*sin(vW.z*.2+uTime*1.4);
+vec3 n=normalize(vec3((w1+w2*.6)*.16,1.,(w2-w1*.5)*.14)),vd=normalize(cameraPosition-vW),hv=normalize(normalize(uDir)+vd);
+float fr=pow(1.-max(dot(vd,n),0.),3.),sp=pow(max(dot(n,hv),0.),58.),pa=pow(max(dot(n,hv),0.),8.)*(.45+.55*w1);
+float d=min(min(isl(vW.xz,vec2(-100.,-150.),vec2(440.,175.)),isl(vW.xz,vec2(-25.,-15.),vec2(365.,46.))),
+min(isl(vW.xz,vec2(-120.,-390.),vec2(490.,230.)),min(isl(vW.xz,vec2(640.,235.),vec2(140.,130.)),isl(vW.xz,vec2(-1020.,-460.),vec2(840.,640.)))));
+float sh=1.-smoothstep(.68,1.28,d),fm=smoothstep(.96,1.03,d)*(1.-smoothstep(1.03,1.11,d))*(.55+.45*sin(d*40.-uTime*2.4+w1*2.));
+vec3 c=mix(uDeep,uShal,.24+sh*.58+fr*.24);c=mix(c,vec3(.92,.97,1.),clamp(fm*.72,0.,.72));
+float wf=(1.-smoothstep(18.,230.,abs(vW.z+205.)))*(1.-smoothstep(240.,480.,abs(vW.x)));
+vec3 multi=mix(mix(vec3(.98,.72,.28),vec3(.28,.75,1.),smoothstep(-.4,.5,sin(vW.x*.018))),mix(vec3(.22,.88,.68),vec3(.65,.55,.98),smoothstep(-.3,.6,cos(vW.x*.025))),.4);
+c+=multi*uGlow*wf*(.4+.42*max(0.,w1));
+gl_FragColor=vec4(c+uSun*(sp*1.2+pa*.42+fr*.18),1.);}`,
   });
-
-  const geo = new THREE.PlaneGeometry(8000, 8000, 72, 72);
-  geo.rotateX(-Math.PI / 2);
-  const ocean = new THREE.Mesh(geo, mat);
-  ocean.position.y = 0;
-  scene.add(ocean);
-
-  function update(elapsed, timeMode) {
-    uniforms.uTime.value = elapsed;
-    if (timeMode === 'twilight') {
-      uniforms.uDeepColor.value.setHex(0x0a1c36);
-      uniforms.uShallowColor.value.setHex(0x16395c);
-      uniforms.uSunColor.value.setHex(0xe07a3f);
-      uniforms.uSunDir.value.set(-0.65, 0.14, -0.45).normalize();
-    } else if (timeMode === 'squall') {
-      uniforms.uDeepColor.value.setHex(0x0f2030);
-      uniforms.uShallowColor.value.setHex(0x213a4f);
-      uniforms.uSunColor.value.setHex(0x94a3b8);
-    } else {
-      uniforms.uDeepColor.value.setHex(0x0b3b54);
-      uniforms.uShallowColor.value.setHex(0x17697d);
-      uniforms.uSunColor.value.setHex(0xfed788);
-      uniforms.uSunDir.value.set(0.62, 0.28, 0.38).normalize();
-    }
-  }
-
-  return { update };
+  const g = new THREE.PlaneGeometry(8000, 8000, 72, 72); g.rotateX(-Math.PI / 2); scene.add(new THREE.Mesh(g, mat));
+  return {
+    update(t, m) {
+      u.uTime.value = t; u.uGlow.value = m === 'twilight' ? 1 : m === 'squall' ? .62 : 0;
+      const cfg = m === 'twilight' ? [0x0a1c36, 0x164a70, 0xf97316, -.65, .14, -.45]
+        : m === 'squall' ? [0x163854, 0x2f6b82, 0xe2e8f0, -.55, .25, -.4] : [0x0c344d, 0x1b7a85, 0xffcfa0, -.82, .19, .26];
+      u.uDeep.value.setHex(cfg[0]); u.uShal.value.setHex(cfg[1]); u.uSun.value.setHex(cfg[2]); u.uDir.value.set(cfg[3], cfg[4], cfg[5]).normalize();
+    },
+  };
 }

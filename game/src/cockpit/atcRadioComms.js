@@ -3,31 +3,22 @@ export function bindAtcRadioComms(state, events) {
     state.atc.message = message;
     state.atc.timer = duration;
   };
-
   events.on('ring:passed', ({ label, remaining }) => {
-    push(remaining > 0 ? `ATC: ${label} CLEARED · ${remaining} TO GO` : 'TWR: FINAL GATE · CLEARED RWY 27', 5);
+    push(remaining > 0 ? `${label} cleared, ${remaining} gates` : 'Final gate cleared RWY 27', 6);
   });
-  events.on('stall:start', () => push('WARN: STALL BUFFET · LOWER NOSE & ADD POWER', 4));
-  events.on('caution:lowFuel', () => push('KESTREL-4: BINGO FUEL · EXPEDITE LANDING', 6));
+  events.on('stall:start', () => push('Stall warning, lower nose', 4));
+  events.on('caution:lowFuel', () => push('Bingo fuel, land RWY 27', 6));
   events.on('atc:callout', ({ message }) => push(message, 6));
 }
 
-export function drawAtcRadioStrip(ctx, cx, y, state) {
-  if (!state.atc.message || state.atc.timer <= 0) return;
-  ctx.save();
-  ctx.globalAlpha = Math.min(1, state.atc.timer * 0.7);
-  const w = Math.min(460, ctx.measureText(state.atc.message).width + 46);
-  ctx.fillStyle = 'rgba(8, 17, 32, 0.86)';
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.roundRect(cx - w / 2, y, w, 26, 999);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#7dd3fc';
-  ctx.font = 'bold 12px Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(state.atc.message, cx, y + 17);
-  ctx.restore();
+export function drawAtcRadioStrip(c, x, y, st, alignR = false) {
+  let txt = `PORT TWR · ${st.atc.message || 'Heron-4, RWY 27 clear, 12kt'}`;
+  const w = 244, bx = alignR ? x - w : x - w / 2;
+  c.save(); c.font = 'bold 9.5px Consolas,monospace';
+  while (c.measureText(txt).width > w - 14 && txt.length > 14) txt = txt.slice(0, -2) + '…';
+  c.fillStyle = 'rgba(8,17,32,.92)'; c.strokeStyle = 'rgba(56,189,248,.55)'; c.lineWidth = 1.2;
+  c.beginPath(); c.roundRect(bx, y, w, 22, 6); c.fill(); c.stroke();
+  c.fillStyle = '#bae6fd'; c.textAlign = 'center';
+  c.fillText(txt, bx + w / 2, y + 14.5);
+  c.restore();
 }

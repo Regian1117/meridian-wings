@@ -1,57 +1,33 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
 export function createSkyAtmosphereDome(scene) {
-  const uniforms = {
-    uTopColor: { value: new THREE.Color(0x1e4e79) },
-    uMidColor: { value: new THREE.Color(0x7c9eb2) },
-    uHorizonColor: { value: new THREE.Color(0xf4a261) },
-    uSunDir: { value: new THREE.Vector3(0.6, 0.3, 0.4).normalize() },
-    uGlowStrength: { value: 1.0 },
+  const u = {
+    uTop: { value: new THREE.Color(0x2a5482) },
+    uMid: { value: new THREE.Color(0x7ea2b8) },
+    uHor: { value: new THREE.Color(0xf7c598) },
+    uSun: { value: new THREE.Vector3(-.82, .19, .26).normalize() },
+    uGlow: { value: 1 },
+    uMoon: { value: 0 },
   };
-
   const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    uniforms,
-    vertexShader: `
-      varying vec3 vWorldPos;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uTopColor;
-      uniform vec3 uMidColor;
-      uniform vec3 uHorizonColor;
-      uniform vec3 uSunDir;
-      uniform float uGlowStrength;
-      varying vec3 vWorldPos;
-      void main() {
-        vec3 dir = normalize(vWorldPos);
-        float h = clamp(dir.y, 0.0, 1.0);
-        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.24, h));
-        col = mix(col, uTopColor, smoothstep(0.2, 0.85, h));
-        float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
-        col += vec3(1.0, 0.78, 0.42) * pow(sunAmt, 24.0) * 0.45 * uGlowStrength;
-        col += vec3(1.0, 0.94, 0.76) * smoothstep(0.996, 0.9994, sunAmt) * uGlowStrength;
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
+    side: THREE.BackSide, depthWrite: false, uniforms: u,
+    vertexShader: `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform vec3 uTop,uMid,uHor,uSun;uniform float uGlow,uMoon;varying vec3 vW;
+void main(){vec3 d=normalize(vW);float h=clamp(d.y,0.,1.);
+vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h));c=mix(c,uTop,smoothstep(.18,.82,h));
+float s=max(dot(d,normalize(uSun)),0.);c+=vec3(1.,.72,.45)*pow(s,14.)*.42*uGlow+vec3(1.,.92,.76)*smoothstep(.9962,.9992,s)*uGlow;
+if(uMoon>.1){vec3 m=normalize(vec3(-.52,.36,-.68));
+c+=vec3(.95,.96,1.)*max(0.,smoothstep(.9978,.9985,dot(d,m))-smoothstep(.9978,.9986,dot(d,normalize(m+vec3(.022,.012,0.)))))*uMoon;}
+gl_FragColor=vec4(c,1.);}`,
   });
-
   const dome = new THREE.Mesh(new THREE.SphereGeometry(4200, 32, 20), mat);
   scene.add(dome);
-
-  function update(preset, timeMode, ac) {
-    uniforms.uTopColor.value.setHex(preset.skyTop);
-    uniforms.uMidColor.value.setHex(preset.skyMid);
-    uniforms.uHorizonColor.value.setHex(preset.skyHorizon);
-    uniforms.uGlowStrength.value = timeMode === 'squall' ? 0.25 : 1.0;
-    uniforms.uSunDir.value.set(timeMode === 'twilight' ? -0.65 : 0.62, timeMode === 'twilight' ? 0.14 : 0.28, timeMode === 'twilight' ? -0.45 : 0.38).normalize();
+  function update(pr, mode, ac) {
+    u.uTop.value.setHex(pr.skyTop); u.uMid.value.setHex(pr.skyMid); u.uHor.value.setHex(pr.skyHorizon);
+    u.uGlow.value = mode === 'squall' ? .35 : mode === 'twilight' ? .85 : 1;
+    u.uMoon.value = mode === 'twilight' ? 1 : 0;
+    u.uSun.value.set(mode === 'golden' ? -.82 : -.65, mode === 'golden' ? .19 : .14, mode === 'golden' ? .26 : -.45).normalize();
     dome.position.set(ac.x, 0, ac.z);
   }
-
   return { update };
 }

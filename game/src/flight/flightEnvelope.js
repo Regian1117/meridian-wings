@@ -2,6 +2,7 @@ export function stepFlightPhysics(state, dt, worldQuery, events) {
   return stepFlightImpl(state, dt, worldQuery, events);
 }
 import { metersToFeet } from '../core/mathUtils.js';
+import { getAircraftById } from '../aircraft/aircraftCatalog.js';
 import { computeAerodynamics } from './aerodynamics.js';
 import { computeThrottleEnergy } from './throttleEnergy.js';
 import { stepTurnBankDiscipline } from './turnBankDiscipline.js';
@@ -13,48 +14,27 @@ import { checkTouchdownOrCrash } from './touchdownCrashPhysics.js';
 import { stepWindShearThermals } from './windShearThermals.js';
 import { stepAutopilotTrim } from './autopilotTrim.js';
 
-function stepFlightImpl(state, dt, worldQuery, events) {
-  const ac = state.aircraft;
-  stepWindShearThermals(ac, state.weather, state.elapsed, dt);
-  const { thrustN, brakeDragN } = computeThrottleEnergy(ac, state.controls, state.loadout, dt);
-  const aero = computeAerodynamics(ac, state.weather, dt);
-
-  const effectiveControls = {
-    ...state.controls,
-    roll: state.controls.mouseYokeActive ? state.controls.roll + state.controls.mouseRoll : state.controls.roll,
-  };
-  stepAutopilotTrim(ac, state.controls, aero.authority, dt);
-  stepTurnBankDiscipline(ac, effectiveControls, aero.authority, dt);
-  stepStallSpinPhysics(ac, state.elapsed, dt, events);
-  stepFlapsGearDrag(ac, dt, events);
-  stepFuelBurnMixture(ac, state.loadout, dt, events);
-  evaluateAirframeDamage(ac, state.loadout, dt, events);
-
-  const spdSafe = Math.max(0.5, Math.hypot(ac.vx, ac.vy, ac.vz));
-  const netFx = aero.forceX + aero.forwardX * thrustN - (ac.vx / spdSafe) * brakeDragN;
-  const netFy = aero.forceY + aero.forwardY * thrustN;
-  const netFz = aero.forceZ + aero.forwardZ * thrustN - (ac.vz / spdSafe) * brakeDragN;
-
-  ac.vx += (netFx / ac.massKg) * dt;
-  ac.vy += (netFy / ac.massKg) * dt;
-  ac.vz += (netFz / ac.massKg) * dt;
-
-  ac.x += ac.vx * dt;
-  ac.y += ac.vy * dt;
-  ac.z += ac.vz * dt;
-
-  const ground = worldQuery.sampleGround(ac.x, ac.z);
-  const touchdown = checkTouchdownOrCrash(state, ground.height, ground.onRunway, events);
-
-  if (state.frameCount % 12 === 0 && state.telemetryHistory.length < 180) {
-    const distToRwy = Math.max(0, ac.x - 320);
-    const idealAltFt = metersToFeet(14 + Math.max(0, distToRwy) * Math.tan((4 * Math.PI) / 180));
-    state.telemetryHistory.push({
-      t: Number(state.elapsed.toFixed(1)),
-      altFt: Math.round(metersToFeet(ac.y)),
-      idealAltFt: Math.round(idealAltFt),
-      iasKt: Math.round(ac.airspeed * 1.94384),
-    });
+function stepFlightImpl(st, dt, wq, ev) {
+  const ac = st.aircraft, cr = getAircraftById(st.loadout.aircraftId);
+  stepWindShearThermals(ac, st.weather, st.elapsed, dt);
+  const { thrustN, brakeDragN } = computeThrottleEnergy(ac, st.controls, st.loadout, dt);
+  const aero = computeAerodynamics(ac, st.weather, dt, cr.liftMult);
+  const ctrl = { ...st.controls, roll: st.controls.mouseYokeActive ? st.controls.roll + st.controls.mouseRoll : st.controls.roll };
+  stepAutopilotTrim(ac, st.controls, aero.authority, dt);
+  stepTurnBankDiscipline(ac, ctrl, aero.authority, dt);
+  stepStallSpinPhysics(ac, st.elapsed, dt, ev);
+  stepFlapsGearDrag(ac, dt, ev);
+  stepFuelBurnMixture(ac, st.loadout, dt, ev);
+  evaluateAirframeDamage(ac, st.loadout, dt, ev);
+  const spd = Math.max(.5, Math.hypot(ac.vx, ac.vy, ac.vz)), br = brakeDragN / spd;
+  ac.vx += ((aero.forceX + aero.forwardX * thrustN - ac.vx * br) / ac.massKg) * dt;
+  ac.vy += ((aero.forceY + aero.forwardY * thrustN) / ac.massKg) * dt;
+  ac.vz += ((aero.forceZ + aero.forwardZ * thrustN - ac.vz * br) / ac.massKg) * dt;
+  ac.x += ac.vx * dt; ac.y += ac.vy * dt; ac.z += ac.vz * dt;
+  const g = wq.sampleGround(ac.x, ac.z), td = checkTouchdownOrCrash(st, g.height, g.onRunway, ev);
+  if (st.frameCount % 12 === 0 && st.telemetryHistory.length < 180) {
+    const id = metersToFeet(14 + Math.max(0, ac.x - 320) * Math.tan((4 * Math.PI) / 180));
+    st.telemetryHistory.push({ t: Number(st.elapsed.toFixed(1)), altFt: Math.round(metersToFeet(ac.y)), idealAltFt: Math.round(id), iasKt: Math.round(ac.airspeed * 1.94384) });
   }
-  return touchdown;
+  return td;
 }

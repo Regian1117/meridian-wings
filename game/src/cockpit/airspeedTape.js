@@ -1,68 +1,32 @@
 import { clamp, mpsToKnots } from '../core/mathUtils.js';
+import { drawBezel, drawGaugeNeedle } from '../ui/hudThemeTokens.js';
 
-export function drawAirspeedDial(ctx, cx, cy, r, ac) {
-  const kts = Math.round(mpsToKnots(ac.airspeed));
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#091322';
-  ctx.fill();
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = '#334155';
-  ctx.stroke();
-
-  const start = Math.PI * 0.75;
-  const span = Math.PI * 1.5;
-  const arcSpec = [
-    [0, 0.28, '#ef4444'],
-    [0.28, 0.56, '#e2e8f0'],
-    [0.56, 0.88, '#22c55e'],
-    [0.88, 1.0, '#f59e0b'],
-  ];
-  for (const [a, b, color] of arcSpec) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r - 6, start + a * span, start + b * span);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4;
-    ctx.stroke();
+export function drawAirspeedDial(c, cx, cy, r, ac) {
+  const kts = Math.round(mpsToKnots(ac.airspeed)), s = Math.PI * .75, sp = Math.PI * 1.5;
+  c.save(); drawBezel(c, cx, cy, r);
+  for (const [a, b, col] of [[0, .28, '#ef4444'], [.28, .56, '#e2e8f0'], [.56, .88, '#22c55e'], [.88, 1, '#f59e0b']]) {
+    c.beginPath(); c.arc(cx, cy, r - 4, s + a * sp, s + b * sp); c.strokeStyle = col; c.lineWidth = 3; c.stroke();
   }
+  drawGaugeNeedle(c, cx, cy, s + clamp(kts / 180, 0, 1) * sp, r - 7, '#f8fafc');
+  c.fillStyle = '#7dd3fc'; c.font = `bold ${Math.max(10, Math.round(r * .34))}px Consolas,monospace`; c.textAlign = 'center';
+  c.fillText(String(kts), cx, cy + r * .56);
+  c.fillStyle = '#94a3b8'; c.font = 'bold 8px sans-serif'; c.fillText('SPD', cx, cy - r * .32); c.restore();
+}
 
-  for (let i = 0; i <= 8; i++) {
-    const ang = start + (i / 8) * span;
-    const x1 = cx + Math.cos(ang) * (r - 12);
-    const y1 = cy + Math.sin(ang) * (r - 12);
-    const x2 = cx + Math.cos(ang) * (r - 4);
-    const y2 = cy + Math.sin(ang) * (r - 4);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
+export function drawAirspeedTape(c, x, y, h, ac) {
+  const kts = Math.round(mpsToKnots(ac.airspeed)), w = 64, cy = y + h * .5;
+  c.save(); c.fillStyle = 'rgba(8,17,32,.78)'; c.strokeStyle = 'rgba(56,189,248,.45)'; c.lineWidth = 1.3;
+  c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill(); c.stroke();
+  c.save(); c.beginPath(); c.rect(x + 2, y + 18, w - 4, h - 38); c.clip();
+  for (let v = 30; v <= 170; v += 10) {
+    const ty = cy - (v - kts) * 3; if (ty < y + 14 || ty > y + h - 18) continue;
+    c.strokeStyle = v <= 52 ? '#ef4444' : v <= 120 ? '#34d399' : '#f59e0b'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(x + w - 10, ty); c.lineTo(x + w - 3, ty); c.stroke();
+    c.fillStyle = '#cbd5e1'; c.font = 'bold 10.5px Consolas,monospace'; c.textAlign = 'right'; c.fillText(String(v), x + w - 13, ty + 4);
   }
-
-  const ratio = clamp(kts / 180, 0, 1);
-  const needleAng = start + ratio * span;
-  ctx.strokeStyle = '#f8fafc';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(needleAng) * (r - 12), cy + Math.sin(needleAng) * (r - 12));
-  ctx.stroke();
-
-  ctx.fillStyle = '#040a14';
-  ctx.fillRect(cx - r * 0.48, cy + r * 0.24, r * 0.96, 22);
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(cx - r * 0.48, cy + r * 0.24, r * 0.96, 22);
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 14px Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${kts} KT`, cx, cy + r * 0.24 + 16);
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 10px Segoe UI, sans-serif';
-  ctx.fillText('AIRSPEED', cx, cy - r * 0.36);
-  ctx.restore();
+  c.restore(); c.fillStyle = '#040b16'; c.strokeStyle = '#38bdf8'; c.lineWidth = 1.5;
+  c.fillRect(x + 4, cy - 12, w - 8, 24); c.strokeRect(x + 4, cy - 12, w - 8, 24);
+  c.fillStyle = '#f8fafc'; c.font = 'bold 15px Consolas,monospace'; c.textAlign = 'center'; c.fillText(String(kts), x + w / 2, cy + 5);
+  c.fillStyle = '#7dd3fc'; c.font = 'bold 9.5px Consolas,monospace'; c.fillText('SPD KT', x + w / 2, y + 13);
+  c.fillStyle = '#fde68a'; c.fillText(`AoA ${ac.aoaDeg.toFixed(1)}°`, x + w / 2, y + h - 6); c.restore();
 }

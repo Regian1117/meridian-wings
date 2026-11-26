@@ -1,8 +1,8 @@
 // Meridian Wings: Archipelago Sorties — offline Three.js 3D flight simulation entry (Node 22, stdlib only).
 // Serves static files from game/ (index.html + modular ES source + vendored Three.js) with zero network requests,
 // copies game/ and screenshots/ into /output, and writes /output/dossier.json via vendor/makefun-game.ts.
-// Features the Meridian Kestrel T-4 turboprop across 6 archipelago sorties, golden-hour & blue-hour twilight
-// lighting, true 3D lit cockpit mode, full aerodynamics & landing/crash physics, hangar refits, and debrief telemetry.
+// Features the Meridian Heron T-4 (MW-04), MW-08 Albatross, and MW-12 Condor across 6 archipelago sorties,
+// dusk-golden & blue-hour twilight lighting, physical 3D cockpit, full aerodynamics, hangar refits, and debrief.
 //
 // Serve locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

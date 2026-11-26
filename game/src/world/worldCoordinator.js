@@ -16,51 +16,25 @@ import { createCumulusCloudLayers } from './cumulusCloudLayers.js';
 import { createWeatherSquallSystem } from './weatherSquallSystem.js';
 import { createTargetRingGates } from './targetRingGates.js';
 
-function buildWorld(scene, textures, seed) {
-  const lighting = createTimeOfDayLighting(scene);
-  const sky = createSkyAtmosphereDome(scene);
-  const ocean = createOceanSurface(scene);
-  const terrain = createArchipelagoTerrain(scene, textures, seed);
-  const volcano = createVolcanoCaldera(scene, textures, seed);
-  const canyon = createCanyonCliffs(scene, textures, seed);
-  const airport = createIslandRunwayAirport(scene, textures);
-  const papiLights = createRunwayPapiLights(scene);
-  const skyline = createCitySkylineDistrict(scene, textures, seed);
-  const bridge = createSuspensionBridge(scene);
-  const lighthouse = createHarborLighthouse(scene);
-  const clouds = createCumulusCloudLayers(scene, seed);
-  const squall = createWeatherSquallSystem(scene);
-  const ringGates = createTargetRingGates(scene);
-
-  let activeTime = '';
-  let cachedPreset = null;
-
+function buildWorld(scene, tex, seed) {
+  const lt = createTimeOfDayLighting(scene), sky = createSkyAtmosphereDome(scene), ocn = createOceanSurface(scene);
+  const ter = createArchipelagoTerrain(scene, tex, seed), vol = createVolcanoCaldera(scene, tex, seed), can = createCanyonCliffs(scene, tex, seed);
+  const apt = createIslandRunwayAirport(scene, tex), papi = createRunwayPapiLights(scene, tex), cty = createCitySkylineDistrict(scene, tex, seed);
+  const brg = createSuspensionBridge(scene), lgt = createHarborLighthouse(scene), cld = createCumulusCloudLayers(scene, seed);
+  const sq = createWeatherSquallSystem(scene), rng = createTargetRingGates(scene);
+  let act = '', pr = null;
   function sampleGround(x, z) {
-    const hBase = terrain.sampleHeight(x, z);
-    const hVolc = volcano.sampleVolcano(x, z);
-    const hCany = canyon.sampleCanyon(x, z);
     const onRunway = x >= -380 && x <= 320 && Math.abs(z) <= 19;
-    const height = onRunway ? 14.25 : Math.max(0, hBase, hVolc, hCany);
-    return { height, onRunway };
+    return { height: onRunway ? 14.25 : Math.max(0, ter.sampleHeight(x, z), vol.sampleVolcano(x, z), can.sampleCanyon(x, z)), onRunway };
   }
-
-  function updateWorld(dt, state) {
-    if (state.timeOfDay !== activeTime) {
-      activeTime = state.timeOfDay;
-      cachedPreset = lighting.applyPreset(activeTime);
-      skyline.update(cachedPreset.emissiveBoost);
-      clouds.update(activeTime);
-      bridge.update(activeTime);
+  function updateWorld(dt, s) {
+    if (s.timeOfDay !== act) {
+      act = s.timeOfDay; pr = lt.applyPreset(act); cty.update(act, pr.emissiveBoost); cld.update(act); brg.update(act);
     }
-    sky.update(cachedPreset, activeTime, state.aircraft);
-    ocean.update(state.elapsed, activeTime);
-    volcano.update(state.elapsed);
-    airport.update(state.elapsed, state.weather.crosswindKt);
-    papiLights.update(state.mission.papiLamps, activeTime);
-    lighthouse.update(state.elapsed);
-    squall.update(state.aircraft, state.weather.squallIntensity, dt);
-    ringGates.syncRings(state.mission.rings, state.mission.activeRing, state.elapsed);
+    sky.update(pr, act, s.aircraft); ocn.update(s.elapsed, act); vol.update(s.elapsed);
+    apt.update(s.elapsed, s.weather.crosswindKt); papi.update(s.mission.papiLamps, act);
+    lgt.update(s.elapsed); sq.update(s.aircraft, s.weather.squallIntensity, dt, s);
+    rng.syncRings(s.mission.rings, s.mission.activeRing, s.elapsed, Boolean(s.mission.waypointOnly));
   }
-
   return { sampleGround, updateWorld };
 }

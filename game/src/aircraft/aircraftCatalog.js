@@ -1,29 +1,30 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
-export const KESTREL_SPECS = {
-  id: 'meridian-kestrel-t4',
-  name: 'Meridian Kestrel T-4',
-  wingspanM: 12.6,
-  lengthM: 9.4,
-  palette: {
-    navy: 0x1b2b48,
-    ivory: 0xf4f6f8,
-    vermilion: 0xf04e23,
-    canopy: 0x38bdf8,
-    gunmetal: 0x1e293b,
-    chrome: 0xcbd5e1,
-  },
-};
+export const FLEET_AIRCRAFT = [
+  { id: 'heron', code: 'MW-04', name: 'MW-04 Heron', tag: 'UTILITY TURBOPROP', thrustMult: 1, liftMult: 1, fuelMult: 1, stallKt: 52, accent: 0xf04e23 },
+  { id: 'albatross', code: 'MW-08', name: 'MW-08 Albatross', tag: 'LONG-RANGE TWIN', thrustMult: 1.12, liftMult: .96, fuelMult: 1.25, stallKt: 56, accent: 0x0284c7 },
+  { id: 'condor', code: 'MW-12', name: 'MW-12 Condor', tag: 'BUSH STOL', thrustMult: .96, liftMult: 1.18, fuelMult: .95, stallKt: 44, accent: 0x16a34a },
+];
 
-export function createAircraftMaterials() {
-  const p = KESTREL_SPECS.palette;
+export function getAircraftById(id) {
+  return FLEET_AIRCRAFT.find((a) => a.id === id) || FLEET_AIRCRAFT[0];
+}
+
+export function createAircraftMaterials(id = 'heron') {
+  const craft = getAircraftById(id);
+  const std = (color, roughness, metalness) =>
+    new THREE.MeshStandardMaterial({ color, roughness, metalness });
   return {
-    ivory: new THREE.MeshStandardMaterial({ color: p.ivory, roughness: 0.34, metalness: 0.18 }),
-    navy: new THREE.MeshStandardMaterial({ color: p.navy, roughness: 0.38, metalness: 0.24 }),
-    vermilion: new THREE.MeshStandardMaterial({ color: p.vermilion, roughness: 0.32, metalness: 0.2 }),
-    gunmetal: new THREE.MeshStandardMaterial({ color: p.gunmetal, roughness: 0.55, metalness: 0.5 }),
+    ivory: std(0xf4f6f8, .34, .18),
+    navy: std(0x1b2b48, .38, .24),
+    vermilion: std(craft.accent, .32, .2),
+    gunmetal: std(0x1e293b, .55, .5),
     canopy: new THREE.MeshStandardMaterial({
-      color: p.canopy, roughness: 0.12, metalness: 0.65, transparent: true, opacity: 0.72,
+      color: 0x38bdf8,
+      roughness: .12,
+      metalness: .65,
+      transparent: true,
+      opacity: .72,
     }),
   };
 }

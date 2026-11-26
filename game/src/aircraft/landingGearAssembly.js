@@ -1,34 +1,31 @@
 import * as THREE from '../../vendor/three.module.min.js';
 
 export function buildLandingGearAssembly(mats) {
-  const group = new THREE.Group();
-
-  function makeWheelLeg(x, z) {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, -0.58, z);
-    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.25, 8), mats.gunmetal);
-    strut.position.y = -0.62;
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14), mats.gunmetal);
-    tire.rotation.z = Math.PI / 2;
-    tire.position.y = -1.25;
-    const fairing = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.42, 0.78), mats.ivory);
-    fairing.position.y = -1.18;
-    pivot.add(strut, tire, fairing);
-    group.add(pivot);
-    return pivot;
-  }
-
-  const nose = makeWheelLeg(0, -2.55);
-  const mainL = makeWheelLeg(-1.35, 0.35);
-  const mainR = makeWheelLeg(1.35, 0.35);
-
-  function update(gearProgress) {
-    const retract = 1 - gearProgress;
-    nose.rotation.x = -retract * 1.45;
-    mainL.rotation.z = retract * 1.38;
-    mainR.rotation.z = -retract * 1.38;
-    group.visible = gearProgress > 0.04;
-  }
-
-  return { group, update };
+  const g = new THREE.Group();
+  const C = THREE.CylinderGeometry;
+  const leg = (x, z) => {
+    const p = new THREE.Group();
+    p.position.set(x, -.58, z);
+    const s = new THREE.Mesh(new C(.06, .06, 1.25, 8), mats.gunmetal);
+    s.position.y = -.62;
+    const t = new THREE.Mesh(new C(.34, .34, .22, 14), mats.gunmetal);
+    t.rotation.z = Math.PI / 2;
+    t.position.y = -1.25;
+    const f = new THREE.Mesh(new THREE.BoxGeometry(.26, .42, .78), mats.ivory);
+    f.position.y = -1.18;
+    p.add(s, t, f);
+    g.add(p);
+    return p;
+  };
+  const nose = leg(0, -2.55), mainL = leg(-1.35, .35), mainR = leg(1.35, .35);
+  return {
+    group: g,
+    update(gp) {
+      const r = 1 - gp;
+      nose.rotation.x = -r * 1.45;
+      mainL.rotation.z = r * 1.38;
+      mainR.rotation.z = -r * 1.38;
+      g.visible = gp > .04;
+    },
+  };
 }
