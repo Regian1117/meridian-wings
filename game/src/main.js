@@ -59,7 +59,7 @@ let rI={activeRingObj:null,distanceM:0,bearingDeg:270},pI={angleDeg:4,lamps:['W'
 const sync=()=>{tU.setVisible(st.mode==='title');hUi.setVisible(st.mode==='hangar');dU.setVisible(st.mode==='debrief');};
 const goH=()=>{aud.unlock();st.mode='hangar';st.cameraMode='hangar';sync();};
 const launch=(id=st.loadout.missionId)=>{aud.unlock();dir.startSortie(id);st.mode='flying';st.cameraMode=st.cameraMode==='cockpit'?'cockpit':'chase';sync();};
-const tU=createTitleStartScreen(uiR,{onStartFlight:()=>{aud.unlock();st.mode='flying';sync();},onOpenHangar:goH});
+const tU=createTitleStartScreen(uiR,{onStartFlight:()=>launch('canyonRingTrial'),onOpenHangar:goH});
 const hUi=createHangarDispatchScreen(uiR,st,pln,{onLaunch:()=>launch()});
 const dU=createDebriefIncidentScreen(uiR,st,pln,{onNextSortie:()=>launch(st.loadout.missionId),onRetry:()=>launch(st.mission.id),onOpenHangar:goH});
 ev.on('mission:ended',(d)=>{log.recordOutcome(st.mission.id,d);if(d.grade==='CRASH'||d.airframeDelta<0){spk.emitSparks(st.aircraft.x,st.aircraft.y - 1.2,st.aircraft.z,12);shk.addTrauma(.75);}sync();});
@@ -68,7 +68,7 @@ onUserInteract:()=>aud.unlock(),onCycleFlaps:()=>cycleFlaps(st.aircraft,ev),onTo
 onToggleCamera:()=>{if(st.mode==='flying'||st.mode==='title')st.cameraMode=st.cameraMode==='cockpit'?'chase':'cockpit';},
 onToggleHangar:()=>{if(st.mode==='hangar')return launch();st.mode='hangar';st.cameraMode='hangar';Object.assign(st.aircraft,{x:-95,y:16.4,z:-36,yaw:.65,pitch:.02,roll:0});sync();},
 onToggleMute:()=>aud.toggleMute(),
-onSpaceAction:()=>{const m=st.mode;if(m==='title'){st.mode='flying';sync();}else if(m==='flying')st.mode='paused';else if(m==='paused')st.mode='flying';else if(m==='debrief')launch(getNextMissionId(st.mission.id));},
+onSpaceAction:()=>{const m=st.mode;if(m==='title')launch('canyonRingTrial');else if(m==='flying')st.mode='paused';else if(m==='paused')st.mode='flying';else if(m==='debrief')launch(getNextMissionId(st.mission.id));},
 });
 createMouseYokeController(glC,st,()=>aud.unlock());
 const rsz=()=>{const[w,h]=[window.innerWidth,window.innerHeight];ren.setSize(w,h,false);hudC.width=w;hudC.height=h;cam.aspect=w / Math.max(1,h);cam.updateProjectionMatrix();};

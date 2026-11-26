@@ -14,7 +14,7 @@
 - **Hangar Dispatch & Refits**: Trade fuel vs. payload weight and choose from 3 airframe refits (*Turboprop Overdrive*, *Reinforced Struts*, *Auxiliary Wing Tanks*).
 
 ## Flight Controls
-- `W / S` or `Up / Down`: Pitch nose down / up
+- `W / S` or `Up / Down`: Pitch nose up / down
 - `A / D` or `Left / Right`: Roll left / right (`Q / E` rudder)
 - `Shift / Ctrl` or `= / -`: Throttle up / down
 - `F`: Cycle Flaps (`0° / 15° / 30°`) | `G`: Toggle Landing Gear | `B`: Brakes
