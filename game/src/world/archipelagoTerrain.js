@@ -1,9 +1,9 @@
 import * as THREE from '../../vendor/three.module.min.js';
-import {createRng} from '../core/rng.js';
-import {clamp,smoothstep} from '../core/mathUtils.js';
+import{createRng}from '../core/rng.js';
+import{clamp,smoothstep}from '../core/mathUtils.js';
 
 export function createArchipelagoTerrain(scene,tex,seed=1){
-const {PlaneGeometry:PG,BufferAttribute:BA,Mesh,InstancedMesh:IM,MeshStandardMaterial:SM,MeshBasicMaterial:BM,CylinderGeometry:CG,ConeGeometry:CN,IcosahedronGeometry:IG,DodecahedronGeometry:DG,BoxGeometry:BG,Object3D,Color}=THREE;
+const{PlaneGeometry:PG,BufferAttribute:BA,Mesh,InstancedMesh:IM,MeshStandardMaterial:SM,MeshBasicMaterial:BM,CylinderGeometry:CG,ConeGeometry:CN,IcosahedronGeometry:IG,DodecahedronGeometry:DG,BoxGeometry:BG,Object3D,Color}=THREE;
 const rng=createRng(seed+17),std=(c,r=.86)=>new SM({color:c,roughness:r});
 const ISLETS=[[-340,290,74,62,26],[-45,340,62,54,18],[425,385,52,46,28],[-620,185,86,70,38],[-860,290,68,58,46],[-790,-25,78,64,30],[-690,-540,66,56,32],[-240,-760,88,72,34],[260,-680,72,60,26],[760,-420,92,76,42],[880,-85,64,54,22],[875,225,62,52,22]];
 const h0=(x,z,cx,cz,rx,rz,a,o=3)=>{const d=Math.hypot((x-cx)/rx,(z-cz)/rz);return d<1.25?(1-smoothstep(.58,1.12,d))*(a+rng.fbm2D(x*.004,z*.004,o)*a):-4;};
@@ -76,5 +76,5 @@ else if(li<NL){put(lBas,li,x,h+.3,z);put(lBck,li,x,h+.62,z-.75,1,1,1,-.45,0);clr
 }
 pTr.count=p1.count=p2.count=p3.count=pi;bTr.count=b1.count=b2.count=bi;shr.count=si;wal.count=rfs.count=win.count=ci;uPol.count=uCap.count=ui;lBas.count=lBck.count=li;
 scene.add(pTr,p1,p2,p3,bTr,b1,b2,shr,wal,rfs,win,uPol,uCap,lBas,lBck);
-return {sampleHeight};
+return{sampleHeight};
 }

@@ -5,7 +5,6 @@ import{MISSIONS}from '../missions/missionRegistry.js';
 import{AIRFRAME_REFITS}from '../progression/airframeRefits.js';
 import{FLEET_AIRCRAFT}from '../aircraft/aircraftCatalog.js';
 import{iconMarkup as ic}from './vectorIcons.js';
-
 function buildHangarUi(uiR,st,pln,{onLaunch}){
 const el=document.createElement('section');el.id='hangarScreen';el.className='mw-panel';el.style.display='none';uiR.appendChild(el);
 const cd=(a,tg,t,d,on)=>`<button class="mw-card ${on ? 'active' : ''}" ${a}><div class="tag">${tg}</div><div class="title">${t}</div><div class="desc">${d}</div></button>`;

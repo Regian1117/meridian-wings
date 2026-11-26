@@ -1,11 +1,11 @@
 export const GAME_TITLE='Meridian Wings: Archipelago Sorties';
-import * as THREE from '../vendor/three.module.min.js';
+import*as THREE from '../vendor/three.module.min.js';
 import{stepFlightPhysics}from './flight/flightEnvelope.js';
 import{cycleFlaps,toggleGear}from './flight/flapsGearDrag.js';
 import{getMissionById,getNextMissionId}from './missions/missionRegistry.js';
 import{stepRingGateTracker}from './missions/ringGateTracker.js';
 import{evaluatePapiGlideslope,gradeLandingOutcome}from './missions/runwayApproachGrader.js';
-import{applySortieDecisions}from './missions/sortieDecisions.js';
+import{applySortieDecisions,evaluateBingoDivertChoice}from './missions/sortieDecisions.js';
 import{createMissionDirector}from './missions/missionDirector.js';
 import{bindAtcRadioComms}from './cockpit/atcRadioComms.js';
 import{createChaseCameraRig}from './camera/chaseCameraRig.js';
@@ -28,7 +28,7 @@ import{createHangarDispatchScreen}from './ui/hangarDispatchScreen.js';
 import{createDebriefIncidentScreen}from './ui/debriefIncidentScreen.js';
 import{createWorldCoordinator}from './world/worldCoordinator.js';
 import{createProceduralPbrTextures}from './aircraft/proceduralPbrTextures.js';
-import{createAircraftMaterials}from './aircraft/aircraftCatalog.js';
+import{createAircraftMaterials,syncAircraftMaterials}from './aircraft/aircraftCatalog.js';
 import{buildFuselageAssembly}from './aircraft/fuselageBuilder.js';
 import{buildWingsAndControlSurfaces}from './aircraft/wingsControlSurfaces.js';
 import{buildPropellerEngineRig}from './aircraft/propellerEngineRig.js';
@@ -41,13 +41,12 @@ import{applyShotQuery}from './demo/shots.js';
 import{createGameState}from './core/state.js';
 import{createEventBus}from './core/eventBus.js';
 import{createGameLoop}from './core/loop.js';
-
 const el=(id)=>document.getElementById(id),glC=el('glCanvas'),hudC=el('hudCanvas'),uiR=el('uiRoot'),hCtx=hudC.getContext('2d');
 const ren=new THREE.WebGLRenderer({canvas:glC,antialias:true,powerPreference:'high-performance'});
 ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.06;ren.shadowMap.enabled=true;
-const scn=new THREE.Scene(),cam=new THREE.PerspectiveCamera(54,16 / 9,.25,6500),st=createGameState(1),ev=createEventBus(),tex=createProceduralPbrTextures();
-const wld=createWorldCoordinator(scn,tex,st.seed),mts=createAircraftMaterials();
-const[fus,wng,prp,ger,ckp,nav]=[buildFuselageAssembly(mts,tex),buildWingsAndControlSurfaces(mts),buildPropellerEngineRig(mts,tex),buildLandingGearAssembly(mts),buildCockpitInterior3D(mts),buildNavStrobeLights(tex)];
+const scn=new THREE.Scene(),cam=new THREE.PerspectiveCamera(54,16/9,.25,6500),st=createGameState(1),ev=createEventBus(),tex=createProceduralPbrTextures();
+const wld=createWorldCoordinator(scn,tex,st.seed),mts=createAircraftMaterials(st.loadout.aircraftId,tex);
+const[fus,wng,prp,ger,ckp,nav]=[buildFuselageAssembly(mts,tex),buildWingsAndControlSurfaces(mts,tex),buildPropellerEngineRig(mts,tex),buildLandingGearAssembly(mts),buildCockpitInterior3D(mts),buildNavStrobeLights(tex)];
 const[smk,spk]=[createContrailsAndSmokeVfx(scn,tex),createCrashDebrisSparks(scn)],acG=new THREE.Group();
 acG.rotation.order='YXZ';acG.add(fus.group,wng.group,prp.group,ger.group,ckp.group,nav.group);scn.add(acG);
 const[cC,pC,hC,dC,shk]=[createChaseCameraRig(),createCockpitCameraRig(),createHangarOrbitCam(),createTouchdownCrashCam(),createCameraShakeJuice()];
@@ -62,29 +61,33 @@ const launch=(id=st.loadout.missionId)=>{aud.unlock();dir.startSortie(id);st.mod
 const tU=createTitleStartScreen(uiR,{onStartFlight:()=>launch('canyonRingTrial'),onOpenHangar:goH});
 const hUi=createHangarDispatchScreen(uiR,st,pln,{onLaunch:()=>launch()});
 const dU=createDebriefIncidentScreen(uiR,st,pln,{onNextSortie:()=>launch(st.loadout.missionId),onRetry:()=>launch(st.mission.id),onOpenHangar:goH});
-ev.on('mission:ended',(d)=>{log.recordOutcome(st.mission.id,d);if(d.grade==='CRASH'||d.airframeDelta<0){spk.emitSparks(st.aircraft.x,st.aircraft.y - 1.2,st.aircraft.z,12);shk.addTrauma(.75);}sync();});
+ev.on('mission:ended',(d)=>{log.recordOutcome(st.mission.id,d);if(d.grade==='CRASH'||d.airframeDelta<0){spk.emitSparks(st.aircraft.x,st.aircraft.y-1.2,st.aircraft.z,12);shk.addTrauma(.75);}sync();});
 const kb=createKeyboardFlightControls(st,{
 onUserInteract:()=>aud.unlock(),onCycleFlaps:()=>cycleFlaps(st.aircraft,ev),onToggleGear:()=>toggleGear(st.aircraft,ev),
 onToggleCamera:()=>{if(st.mode==='flying'||st.mode==='title')st.cameraMode=st.cameraMode==='cockpit'?'chase':'cockpit';},
 onToggleHangar:()=>{if(st.mode==='hangar')return launch();st.mode='hangar';st.cameraMode='hangar';Object.assign(st.aircraft,{x:-95,y:16.4,z:-36,yaw:.65,pitch:.02,roll:0});sync();},
 onToggleMute:()=>aud.toggleMute(),
+onDeIce:()=>{st.aircraft.wingIcePct=0;st.atc.message='ANTI-ICE ON · WING CLEAR';st.atc.timer=4;},
+onCommitRunway:()=>{if(evaluateBingoDivertChoice(st.aircraft,st.weather,'commit')){st.atc.message='COMMITTED RWY 27';st.atc.timer=4;}},
+onDivertCove:()=>{if(evaluateBingoDivertChoice(st.aircraft,st.weather,'divert')){st.atc.message='DIVERTED HARBOR COVE';st.atc.timer=4;}},
 onSpaceAction:()=>{const m=st.mode;if(m==='title')launch('canyonRingTrial');else if(m==='flying')st.mode='paused';else if(m==='paused')st.mode='flying';else if(m==='debrief')launch(getNextMissionId(st.mission.id));},
 });
 createMouseYokeController(glC,st,()=>aud.unlock());
-const rsz=()=>{const[w,h]=[window.innerWidth,window.innerHeight];ren.setSize(w,h,false);hudC.width=w;hudC.height=h;cam.aspect=w / Math.max(1,h);cam.updateProjectionMatrix();};
+const rsz=()=>{const[w,h]=[window.innerWidth,window.innerHeight];ren.setSize(w,h,false);hudC.width=w;hudC.height=h;cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();};
 window.addEventListener('resize',rsz);rsz();dir.startSortie('canyonRingTrial');st.mode='title';
 const shot=applyShotQuery(st,{missionDirector:dir,smokeVfx:smk,sparkVfx:spk});sync();
+let lastCraftId='';const syncCraft=()=>{if(st.loadout.aircraftId===lastCraftId)return;lastCraftId=st.loadout.aircraftId;syncAircraftMaterials(mts,lastCraftId);fus.setLivery?.(lastCraftId,tex);};syncCraft();
 const loop=createGameLoop(
 (dt)=>{
-const ac=st.aircraft,fly=st.mode==='flying';st.elapsed +=dt;st.frameCount++;kb.update(dt);
+const ac=st.aircraft,fly=st.mode==='flying';st.elapsed+=dt;st.frameCount++;kb.update(dt);
 if(fly){const r=dir.updateMission(dt,shot?null:stepFlightPhysics(st,dt,wld,ev));rI=r.ringInfo;pI=r.papi;}
-else{if(st.mode==='title'){ac.x=760 - Math.sin(st.elapsed * .08)* 40;ac.roll=.16 + Math.sin(st.elapsed * .6)* .04;ac.propAngle=(ac.propAngle + 42 * dt)%(Math.PI * 2);}pI=evaluatePapiGlideslope(ac);}
+else{if(st.mode==='title'){ac.x=760-Math.sin(st.elapsed*.08)*40;ac.roll=.16+Math.sin(st.elapsed*.6)*.04;ac.propAngle=(ac.propAngle+42*dt)%(Math.PI*2);}pI=evaluatePapiGlideslope(ac);}
 smk.update(ac,dt,Boolean(shot));spk.update(dt);pS.update(ac,fly);alm.update(ac,dt,fly);
 },
 (dt)=>{
-wld.updateWorld(dt,st);const ac=st.aircraft,inC=st.cameraMode==='cockpit';
+syncCraft();wld.updateWorld(dt,st);const ac=st.aircraft,inC=st.cameraMode==='cockpit',isTwin=st.loadout.aircraftId==='albatross';
 acG.position.set(ac.x,ac.y,ac.z);acG.rotation.set(ac.pitch,ac.yaw,-ac.roll);
-fus.rudderPivot.rotation.y=st.controls.yaw * .4;wng.updateSurfaces(ac,st.controls);prp.update(ac,inC);ger.update(ac.gearProgress);
+fus.rudderPivot.rotation.y=st.controls.yaw*.4;wng.updateSurfaces(ac,st.controls);wng.setTwinMode?.(isTwin&&!inC,ac.propAngle,Boolean(ac.engine1Out));prp.update(ac,inC,isTwin);ger.update(ac.gearProgress);
 fus.group.visible=!inC;ckp.update(st.controls,inC);nav.update(st.elapsed,ac.gearDown,st.timeOfDay);
 const sk=shk.update(ac,st.elapsed,dt);
 if(inC)pC.update(cam,acG,ac,sk);
@@ -94,5 +97,5 @@ else{pC.resetUp(cam);cC.update(cam,ac,sk,dt,st.frameCount<3);}
 ren.render(scn,cam);drawHud(hCtx,hudC.width,hudC.height,st,rI,pI);
 },
 );
-if(typeof window !=='undefined')window.__MERIDIAN={state:st,launchMission:launch,loop};
+if(typeof window!=='undefined')window.__MERIDIAN={state:st,launchMission:launch,loop};
 loop.renderImmediate();loop.renderImmediate();loop.start();
