@@ -1,33 +1,31 @@
 export function createEventBus() {
-  const listeners = new Map();
-
-  function on(event, handler) {
-    let list = listeners.get(event);
-    if (!list) {
-      list = new Set();
-      listeners.set(event, list);
+  const ls = new Map();
+  function on(ev, fn) {
+    let s = ls.get(ev);
+    if (!s) {
+      s = new Set();
+      ls.set(ev, s);
     }
-    list.add(handler);
-    return () => off(event, handler);
+    s.add(fn);
+    return () => off(ev, fn);
   }
-
-  function off(event, handler) {
-    const list = listeners.get(event);
-    if (list) list.delete(handler);
+  function off(ev, fn) {
+    const s = ls.get(ev);
+    if (s) s.delete(fn);
   }
-
-  function emit(event, payload) {
-    const list = listeners.get(event);
-    if (!list) return;
-    for (const handler of list) {
-      handler(payload);
-    }
+  function emit(ev, p) {
+    const s = ls.get(ev);
+    if (!s) return;
+    for (const fn of s) fn(p);
   }
-
-  function clear(event) {
-    if (event) listeners.delete(event);
-    else listeners.clear();
+  function clear(ev) {
+    if (ev) ls.delete(ev);
+    else ls.clear();
   }
-
-  return { on, off, emit, clear };
+  return {
+    on,
+    off,
+    emit,
+    clear,
+  };
 }

@@ -15,11 +15,13 @@ export function drawGlassPill(ctx, x, y, w, h, r = 7, stroke = HUD_THEME.glassBo
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke();
 }
 
-export function drawGaugeNeedle(ctx, cx, cy, ang, len, color, width = 2) {
+export function drawGaugeNeedle(ctx, cx, cy, ang, len, color, width = 2.4) {
   ctx.strokeStyle = color; ctx.lineWidth = width;
   ctx.beginPath(); ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len);
   ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, Math.PI * 2); ctx.fill();
 }
 
 export function statusColor(v, warn = 30, danger = 15) {

@@ -7,15 +7,15 @@ export function drawAirspeedDial(c, cx, cy, r, ac) {
   for (const [a, b, col] of [[0, .28, '#ef4444'], [.28, .56, '#e2e8f0'], [.56, .88, '#22c55e'], [.88, 1, '#f59e0b']]) {
     c.beginPath(); c.arc(cx, cy, r - 4, s + a * sp, s + b * sp); c.strokeStyle = col; c.lineWidth = 3; c.stroke();
   }
-  drawGaugeNeedle(c, cx, cy, s + clamp(kts / 180, 0, 1) * sp, r - 7, '#f8fafc');
-  c.fillStyle = '#7dd3fc'; c.font = `bold ${Math.max(10, Math.round(r * .34))}px Consolas,monospace`; c.textAlign = 'center';
-  c.fillText(String(kts), cx, cy + r * .56);
+  drawGaugeNeedle(c, cx, cy, s + clamp(kts / 180, 0, 1) * sp, r - 6, '#f8fafc');
+  c.fillStyle = '#7dd3fc'; c.font = `bold ${Math.max(11, Math.round(r * .38))}px Consolas,monospace`; c.textAlign = 'center';
+  c.fillText(String(kts), cx, cy + r * .58);
   c.fillStyle = '#94a3b8'; c.font = 'bold 8px sans-serif'; c.fillText('SPD', cx, cy - r * .32); c.restore();
 }
 
 export function drawAirspeedTape(c, x, y, h, ac) {
   const kts = Math.round(mpsToKnots(ac.airspeed)), w = 64, cy = y + h * .5;
-  c.save(); c.fillStyle = 'rgba(8,17,32,.78)'; c.strokeStyle = 'rgba(56,189,248,.45)'; c.lineWidth = 1.3;
+  c.save(); c.fillStyle = 'rgba(7,14,28,.86)'; c.strokeStyle = 'rgba(56,189,248,.48)'; c.lineWidth = 1.3;
   c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill(); c.stroke();
   c.save(); c.beginPath(); c.rect(x + 2, y + 18, w - 4, h - 38); c.clip();
   for (let v = 30; v <= 170; v += 10) {

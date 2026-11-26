@@ -34,7 +34,7 @@ function runShotSetup(st, { missionDirector: dir, smokeVfx: smk, sparkVfx: spk }
     m.waypointOnly = true; m.passedRings = m.rings.length; m.rings.forEach((r) => { r.passed = true; });
     st.telemetryHistory = [{ t: 0, altFt: 430, idealAltFt: 410 }, { t: 8, altFt: 265, idealAltFt: 245 }, { t: 16, altFt: 92, idealAltFt: 88 }, { t: 20, altFt: 54, idealAltFt: 54 }];
     st.debrief = { grade: 'A', cause: 'HARD STRUT TOUCHDOWN (-290 FPM)', touchdownFpm: -290, flareDeg: 1.4, alignOffsetM: 1.8, airframeDelta: -16, fuelLeftPct: 18, score: 2540 };
-    smk.spawnTireSmoke(238, 14.3, 1.2, 8); spk.emitSparks(228, 14.6, 1.8, 14);
+    smk.spawnTireSmoke(238, 14.3, 1.2, 8); smk.seedWearSmoke(ac); spk.emitSparks(228, 14.6, 1.8, 14);
   }
   return shot;
 }

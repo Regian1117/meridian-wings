@@ -21,9 +21,9 @@ export function drawFuelRpmDial(c, cx, cy, r, ac) {
   c.save(); drawBezel(c, cx, cy, r);
   c.beginPath(); c.arc(cx, cy, r - 4, s, s + (f / 100) * sp);
   c.strokeStyle = f < 20 ? '#ef4444' : '#f59e0b'; c.lineWidth = 3; c.stroke();
-  drawGaugeNeedle(c, cx, cy, s + clamp(ac.rpm, 0, 1) * sp, r - 7, '#38bdf8');
-  c.fillStyle = '#fde68a'; c.font = `bold ${Math.max(9.5, Math.round(r * .32))}px Consolas,monospace`; c.textAlign = 'center';
-  c.fillText(`${f}%`, cx, cy + r * .56);
+  drawGaugeNeedle(c, cx, cy, s + clamp(ac.rpm, 0, 1) * sp, r - 6, '#38bdf8');
+  c.fillStyle = '#fde68a'; c.font = `bold ${Math.max(11, Math.round(r * .38))}px Consolas,monospace`; c.textAlign = 'center';
+  c.fillText(`${f}%`, cx, cy + r * .58);
   c.fillStyle = '#94a3b8'; c.font = 'bold 8px sans-serif'; c.fillText('FUEL', cx, cy - r * .32);
   c.restore();
 }

@@ -19,14 +19,18 @@ export function drawAttitudeHorizon(c, cx, cy, r, ac) {
 }
 
 export function drawHudPitchReticle(c, cx, cy, ac) {
-  c.save(); c.strokeStyle = 'rgba(52,211,153,.48)'; c.lineWidth = 1.5;
-  c.beginPath(); c.arc(cx, cy - 28, 92, -Math.PI * .72, -Math.PI * .28); c.stroke();
-  c.translate(cx, cy - 28); c.rotate(-ac.roll * .7);
-  for (const p of [-10, 0, 10]) {
-    const py = (-p * Math.PI / 180) * 130 + ac.pitch * 110, g = 22, l = p === 0 ? 48 : 26;
-    c.beginPath(); c.moveTo(-g - l, py); c.lineTo(-g, py); c.moveTo(g, py); c.lineTo(g + l, py); c.stroke();
+  c.save(); c.translate(cx, cy - 26); c.rotate(-ac.roll * .7);
+  c.strokeStyle = 'rgba(52,211,153,.55)'; c.fillStyle = 'rgba(52,211,153,.65)';
+  c.font = 'bold 9.5px Consolas,monospace'; c.lineWidth = 1.5;
+  for (const p of [-5, 0, 5]) {
+    const py = (-p * Math.PI / 180) * 140 + ac.pitch * 110, g = 24, l = p === 0 ? 44 : 26, tk = p > 0 ? 5 : -5;
+    c.beginPath();
+    c.moveTo(-g - l, py); c.lineTo(-g, py); if (p) c.lineTo(-g, py + tk);
+    c.moveTo(g, p ? py + tk : py); if (p) c.lineTo(g, py); c.lineTo(g + l, py); c.stroke();
+    if (p) { c.textAlign = 'right'; c.fillText(p > 0 ? '+5' : '-5', -g - l - 4, py + 3); }
   }
-  c.strokeStyle = 'rgba(56,189,248,.72)'; c.beginPath(); c.arc(0, 10, 7, 0, Math.PI * 2);
-  c.moveTo(-14, 10); c.lineTo(-7, 10); c.moveTo(7, 10); c.lineTo(14, 10); c.stroke();
+  c.strokeStyle = 'rgba(56,189,248,.62)'; c.lineWidth = 1.8;
+  c.beginPath(); c.arc(0, 10, 7.5, 0, Math.PI * 2);
+  c.moveTo(-16, 10); c.lineTo(-7.5, 10); c.moveTo(7.5, 10); c.lineTo(16, 10); c.moveTo(0, 2.5); c.lineTo(0, -3); c.stroke();
   c.restore();
 }
