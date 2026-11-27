@@ -6,7 +6,7 @@ timeOfDay:'golden',
 crosswindKt:10,
 squallIntensity:0,
 fuelStart:70,
-brief:'Back-city coastal downwind, wide sea U-turn & straight-in RWY 27 landing.',
+brief:'Back-city coastal downwind & RWY 27 landing.',
 spawn:{x:-320,y:112,z:-560,yaw:-1.57,pitch:-.01,roll:0,airspeed:48},
 rings:[
 [0,108,-560,40,'CITY BACK COAST'],
@@ -19,10 +19,7 @@ rings:[
 [355,22,0,32,'RWY 27 THRESHOLD'],
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
-
 export function buildCanyonRings(){
-const rs=CANYON_RING_TRIAL.rings;
-return rs.map((r,index)=>({
-...r,index,passed:false,missed:false,isFinal:index===rs.length-1,
-}));
+const r=CANYON_RING_TRIAL.rings;
+return r.map((g,i)=>({...g,index:i,passed:!1,missed:!1,isFinal:i==r.length-1}));
 }

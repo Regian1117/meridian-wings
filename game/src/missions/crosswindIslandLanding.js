@@ -18,12 +18,10 @@ rings:[
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
 export function buildCrosswindRings(){
-const rs=CROSSWIND_ISLAND_LANDING.rings;
-return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+const r=CROSSWIND_ISLAND_LANDING.rings;
+return r.map((g,i)=>({...g,index:i,passed:!1,missed:!1,isFinal:i==r.length-1}));
 }
-export function sampleCrosswindShearGust(ac,t,baseKt=16){
-const gustKt=Math.round(baseKt+Math.sin(t*1.1)*4.5);
-ac.shearKt=Math.round(Math.cos(t*.85)*gustKt*.35);
-const crabMarginDeg=Math.max(0,+(Math.abs(ac.crabDeg||0)-gustKt*.35).toFixed(1));
-return{gustKt,crabMarginDeg,bonus:Math.round(Math.max(0,220-Math.abs(ac.z)*8))};
+export function sampleCrosswindShearGust(ac,t,b=16){
+const M=Math,g=M.round(b+M.sin(t*1.1)*4.5);ac.shearKt=M.round(M.cos(t*.85)*g*.35);
+return{gustKt:g,crabMarginDeg:M.max(0,+(M.abs(ac.crabDeg||0)-g*.35).toFixed(1)),bonus:M.round(M.max(0,220-M.abs(ac.z)*8))};
 }

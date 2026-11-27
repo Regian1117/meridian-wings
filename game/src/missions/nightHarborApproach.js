@@ -4,7 +4,7 @@ code:'SORTIE 02',
 title:'Port Meridian Night Lights',
 timeOfDay:'twilight',
 parSec:210,
-weatherNote:'Luminous dusk harbor approach with crosswind gusts',
+weatherNote:'Luminous dusk harbor approach with gusts',
 crosswindKt:11,
 squallIntensity:0,
 fuelStart:64,
@@ -21,11 +21,11 @@ rings:[
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
 export function buildNightHarborRings(){
-const rs=NIGHT_HARBOR_APPROACH.rings;
-return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+const r=NIGHT_HARBOR_APPROACH.rings;
+return r.map((g,i)=>({...g,index:i,passed:!1,missed:!1,isFinal:i==r.length-1}));
 }
 export function evaluateNightBingoDivertRisk(ac,wt){
 const resMin=+(ac.fuel/Math.max(1,ac.maxFuel)*29).toFixed(1),etaMin=+((wt?.frontEtaSec??120)/60).toFixed(1);
 const risk=resMin<etaMin?'HIGH':resMin<etaMin+2?'MED':'LOW';
-return{resMin,etaMin,risk,bonus:risk==='LOW'?180:90};
+return{resMin,etaMin,risk,bonus:risk=='LOW'?180:90};
 }

@@ -19,11 +19,11 @@ rings:[
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
 export function buildVolcanoRings(){
-const rs=VOLCANO_THERMAL_SURVEY.rings;
-return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+const r=VOLCANO_THERMAL_SURVEY.rings;
+return r.map((g,i)=>({...g,index:i,passed:!1,missed:!1,isFinal:i==r.length-1}));
 }
 export function measureCalderaThermalLift(ac){
-const d=Math.hypot(ac.x+870,ac.z+430),lift=d<380?(1-d/380)*4.8:0;
-ac.thermalFpm=Math.round(lift*196.85);
-return{distM:Math.round(d),liftMps:+lift.toFixed(2),bonus:Math.round(lift*45)};
+const d=Math.hypot(ac.x+870,ac.z+430),l=d<380?(1-d/380)*4.8:0;
+ac.thermalFpm=Math.round(l*196.85);
+return{distM:Math.round(d),liftMps:+l.toFixed(2),bonus:Math.round(l*45)};
 }

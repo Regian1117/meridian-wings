@@ -1,37 +1,32 @@
 export function createWorldCoordinator(scene,textures,seed=1){
 return buildWorld(scene,textures,seed);
 }
-import{createTimeOfDayLighting}from './timeOfDayLighting.js';
-import{createSkyAtmosphereDome}from './skyAtmosphereDome.js';
-import{createOceanSurface}from './oceanSurfaceShader.js';
-import{createArchipelagoTerrain}from './archipelagoTerrain.js';
-import{createVolcanoCaldera}from './volcanoCaldera.js';
-import{createCanyonCliffs}from './canyonCliffs.js';
-import{createIslandRunwayAirport}from './islandRunwayAirport.js';
-import{createRunwayPapiLights}from './runwayPapiLights.js';
-import{createCitySkylineDistrict}from './citySkylineDistrict.js';
-import{createSuspensionBridge}from './suspensionBridge.js';
-import{createHarborLighthouse}from './harborLighthouse.js';
-import{createCumulusCloudLayers}from './cumulusCloudLayers.js';
-import{createWeatherSquallSystem}from './weatherSquallSystem.js';
-import{createTargetRingGates}from './targetRingGates.js';
-function buildWorld(scene,tex,seed){
-const lt=createTimeOfDayLighting(scene),sky=createSkyAtmosphereDome(scene),ocn=createOceanSurface(scene);
-const ter=createArchipelagoTerrain(scene,tex,seed),vol=createVolcanoCaldera(scene,tex,seed),can=createCanyonCliffs(scene,tex,seed);
-const apt=createIslandRunwayAirport(scene,tex),papi=createRunwayPapiLights(scene,tex),cty=createCitySkylineDistrict(scene,tex,seed);
-const brg=createSuspensionBridge(scene),lgt=createHarborLighthouse(scene),cld=createCumulusCloudLayers(scene,seed);
-const sq=createWeatherSquallSystem(scene),rng=createTargetRingGates(scene);let act='',pr=null;
-function sampleGround(x,z){
-const onRunway=x>=-390&&x<=345&&Math.abs(z)<=26;
-return{height:onRunway?14.25:Math.max(0,ter.sampleHeight(x,z),vol.sampleVolcano(x,z),can.sampleCanyon(x,z)),onRunway};
+import{createTimeOfDayLighting as TL}from './timeOfDayLighting.js';
+import{createSkyAtmosphereDome as SK}from './skyAtmosphereDome.js';
+import{createOceanSurface as OC}from './oceanSurfaceShader.js';
+import{createArchipelagoTerrain as AT}from './archipelagoTerrain.js';
+import{createVolcanoCaldera as VC}from './volcanoCaldera.js';
+import{createCanyonCliffs as CC}from './canyonCliffs.js';
+import{createIslandRunwayAirport as AP}from './islandRunwayAirport.js';
+import{createRunwayPapiLights as PP}from './runwayPapiLights.js';
+import{createCitySkylineDistrict as CT}from './citySkylineDistrict.js';
+import{createSuspensionBridge as BR}from './suspensionBridge.js';
+import{createHarborLighthouse as LH}from './harborLighthouse.js';
+import{createCumulusCloudLayers as CL}from './cumulusCloudLayers.js';
+import{createWeatherSquallSystem as SQ}from './weatherSquallSystem.js';
+import{createTargetRingGates as TG}from './targetRingGates.js';
+function buildWorld(sn,tx,sd){
+const M=Math,lt=TL(sn),sky=SK(sn),oc=OC(sn),tr=AT(sn,tx,sd),vl=VC(sn,tx,sd),cn=CC(sn,tx,sd),ap=AP(sn,tx),pp=PP(sn,tx),ct=CT(sn,tx,sd),br=BR(sn),lh=LH(sn),cl=CL(sn,sd),sq=SQ(sn),rg=TG(sn);
+let act='',pr=null;
+function sg(x,z){
+const r=x>=-390&&x<=345&&M.abs(z)<=26;
+return{height:r?14.25:M.max(0,tr.sampleHeight(x,z),vl.sampleVolcano(x,z),cn.sampleCanyon(x,z)),onRunway:r};
 }
-function updateWorld(dt,s){
-const e=s.elapsed,m=s.mission;
-if(s.timeOfDay!==act){act=s.timeOfDay;pr=lt.applyPreset(act);cty.update(act,pr.emissiveBoost);cld.update(act);brg.update(act);}
-sky.update(pr,act,s.aircraft);ocn.update(e,act);vol.update(e);
-apt.update(e,s.weather.crosswindKt);papi.update(m.papiLamps,act);
-lgt.update(e);sq.update(s.aircraft,s.weather.squallIntensity,dt,s);
-rng.syncRings(m.rings,m.activeRing,e,Boolean(m.waypointOnly));
+function uw(dt,s){
+const e=s.elapsed,m=s.mission,ac=s.aircraft,td=s.timeOfDay;
+if(td!=act){act=td;pr=lt.applyPreset(act);ct.update(act,pr.emissiveBoost);cl.update(act);br.update(act);}
+sky.update(pr,act,ac);oc.update(e,act);vl.update(e);ap.update(e,s.weather.crosswindKt);pp.update(m.papiLamps,act);
+lh.update(e);sq.update(ac,s.weather.squallIntensity,dt,s);rg.syncRings(m.rings,m.activeRing,e,!!m.waypointOnly);
 }
-return{sampleGround,updateWorld};
+return{sampleGround:sg,updateWorld:uw};
 }
