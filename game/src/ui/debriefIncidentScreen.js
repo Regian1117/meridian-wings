@@ -2,51 +2,29 @@ export function createDebriefIncidentScreen(uiRoot,state,planner,handlers){
 return buildDebriefUi(uiRoot,state,planner,handlers);
 }
 import{MISSIONS}from '../missions/missionRegistry.js';
-import{AIRFRAME_REFITS}from '../progression/airframeRefits.js';
-import{FLEET_AIRCRAFT}from '../aircraft/aircraftCatalog.js';
 import{drawDebriefTelemetryChart}from '../progression/debriefTelemetryChart.js';
 import{iconMarkup as ic}from './vectorIcons.js';
+const ST5='<svg width=22 height=22 viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.7 7.1-.6z"/></svg>';
 function buildDebriefUi(uiR,st,pln,{onNextSortie,onOpenHangar,onRetry}){
 const el=document.createElement('section');el.id='debriefScreen';el.style.display='none';uiR.appendChild(el);
-const stat=(l,v)=>`<div class="mw-stat-box"><div class="mw-stat-lbl">${l}</div><div class="mw-stat-val">${v}</div></div>`;
-const mc=(a,tg,bd,on)=>`<button class="mw-mini-card ${on?'active':''}" ${a}><div class="tag">${tg}</div><b>${bd}</b></button>`;
-const row=(cl,arr,fn)=>`<div class="mw-${cl}">${arr.map(fn).join('')}</div>`;
-const q=s=>el.querySelector(s),FN=' Consolas,monospace';
-function drawTopo(){
-const cv=q('#campaignTopoCanvas');if(!cv)return;
-const c=cv.getContext('2d'),W=cv.width,H=cv.height,sx=W/430,sy=H/264,PI2=Math.PI*2,bg=c.createLinearGradient(0,0,W,H);
-const fs=x=>{c.fillStyle=x;},ss=(x,l=1)=>{c.strokeStyle=x;c.lineWidth=l;},bp=()=>c.beginPath(),elp=(x,y,rx,ry,r=0)=>{bp();c.ellipse(x*sx,y*sy,rx*sx,ry*sy,r,0,PI2);};
-bg.addColorStop(0,'#071120');bg.addColorStop(.55,'#0d3654');bg.addColorStop(1,'#14536b');
-fs(bg);c.fillRect(0,0,W,H);ss('#38bdf828');
-[[155,105,112,72],[150,108,84,54],[325,175,46,32]].forEach(([x,y,rx,ry])=>{elp(x,y,rx,ry);c.stroke();});
-[[155,108,74,48,'#2c5a38'],[130,96,36,24,'#426c40'],[325,175,28,18,'#2f633e'],[82,190,24,14,'#386a42']].forEach(([x,y,rx,ry,cl])=>{
-fs(cl);elp(x,y,rx,ry,-.15);c.fill();ss('#d6be8a',1.2);c.stroke();
-});
-fs('#1e293b');c.fillRect(148*sx,120*sy,66*sx,4);fs('#f8fafc');c.font='bold 7.5px'+FN;c.fillText('RWY27',162*sx,114*sy);
-ss('#fbbf24',1.6);bp();c.moveTo(118*sx,56*sy);c.bezierCurveTo(280*sx,44*sy,352*sx,88*sy,214*sx,124*sy);c.stroke();
-ss('#ef4444d9',1.5);c.setLineDash([4,3]);bp();c.arc(415*sx,48*sy,150*sx,2.1,3.3);c.stroke();c.setLineDash([]);
-[[122,92,1],[192,76,2],[274,104,3],[216,124,4],[325,175,5],[358,72,6]].forEach(([x,y,n])=>{
-fs(n<=4?'#34d399':'#f59e0b');bp();c.arc(x*sx,y*sy,4.6,0,PI2);c.fill();
-fs('#061224');c.font='bold 7px'+FN;c.textAlign='center';c.fillText(String(n),x*sx,y*sy+2.3);
-});
-}
+const q=s=>el.querySelector(s),on=(n,e,f)=>n.addEventListener(e,f);
+const stat=(v,l)=>`<div class="xb"><div class="sv">${v}</div><div class="lb">${l}</div></div>`;
 function render(){
-const d=st.debrief,cr=d.grade==='CRASH',{metrics:m}=pln.getSummary(),ld=st.loadout,lg=st.logbook,ac=st.aircraft;
-const crft=ld.aircraftId==='albatross'?'MW-08 ALBATROSS':ld.aircraftId==='condor'?'MW-12 CONDOR':'MW-04 HERON';
-el.innerHTML=`<div id="debriefBadge"><div style="font:900 10.5px var(--m);color:${cr?'#fca5a5':'#fde68a'}">${cr?'OFF-CENTER / HARD IMPACT':'RWY 27 · ON-CENTER ROLLOUT'} · ${d.alignOffsetM}M OFFSET</div>`
-+`<div style="font:800 9.5px var(--m);color:#cbd5e1;margin-top:2px">${crft} · THRUST REV · STRUT ${ac.strutHealth>45?'OK':'DAMAGED'}</div></div>`
-+`<div id="debriefFolio"><div class="mw-folio-hdr ${cr?'crash':''}"><span>GRADE ${d.grade} · ${d.score}/100</span><span class="mw-folio-pay">${cr?d.cause:'+$480 · ★★★'}</span></div>`
-+`<div class="mw-debrief-stats">${stat('SINK',`${d.touchdownFpm} FPM`)}${stat('FLARE',`+${d.flareDeg}°`)}${stat('FRAME',`${ac.airframe}%`)}${stat('CREDITS',`$${lg.credits}`)}</div>`
-+`<div class="mw-viz-row"><canvas id="debriefChartCanvas" width=204 height=72></canvas><canvas id="campaignTopoCanvas" width=204 height=72></canvas></div>`
-+row('fleet-row',FLEET_AIRCRAFT,a=>mc(`data-craft="${a.id}"`,a.code,a.name.slice(6),ld.aircraftId===a.id))
-+row('refit-row',AIRFRAME_REFITS,r=>mc(`data-refit="${r.id}"`,r.badge,r.name.split(' ')[0],ld.refitId===r.id))
-+`<div class="mw-slider-box"><input id="debriefFuel" type="range" min=.25 max=.9 step=.05 value="${ld.fuelRatio}"><div class="mw-metrics-row"><span>FUEL ${m.fuelPct}% (${m.rangeNm} NM)</span><span>CARGO ${m.payloadKg} KG</span><span>STALL ${m.stallSpeedKt} KT</span></div></div>`
-+row('sortie-grid',MISSIONS.slice(0,6),(x,i)=>mc(`data-mission="${x.id}"`,`${x.code} · ${i<4?'★★★':'NEXT TARGET'}`,x.title,ld.missionId===x.id))
-+`<div class="mw-cta"><button id="btnNextSortie" class="mw-btn mw-btn-primary"><span class="mw-led"></span>${ic('plane')}FLY SORTIE</button><button id="btnRetrySortie" class="mw-btn">${ic('retry')}RETRY</button><button id="btnDebriefHangar" class="mw-btn mw-btn-cyan">${ic('wrench')}HANGAR</button></div></div>`;
-drawDebriefTelemetryChart(q('#debriefChartCanvas'),st.telemetryHistory);drawTopo();
-[['craft',pln.setAircraft],['mission',pln.setMission],['refit',pln.setRefit]].forEach(([k,f])=>el.querySelectorAll(`[data-${k}]`).forEach(b=>b.addEventListener('click',()=>{f(b.dataset[k]);render();})));
-q('#debriefFuel').addEventListener('input',e=>{pln.setFuelRatio(e.target.value);render();});
-[['#btnNextSortie',onNextSortie],['#btnRetrySortie',onRetry],['#btnDebriefHangar',onOpenHangar]].forEach(([id,f])=>q(id).addEventListener('click',f));
+const d=st.debrief,cr=d.grade==='CRASH',ac=st.aircraft,idx=MISSIONS.findIndex(m=>m.id===st.mission.id);
+const dy=17+Math.max(-9,Math.min(9,(d.alignOffsetM||0)*2));
+const rw=`<svg width=114 height=34 style="margin-left:auto"><rect x=2 y=2 width=110 height=30 rx=4 fill="#0f172a" stroke="#94a3b8" stroke-width=1.5 /><path d="M7 9v16M11 9v16M15 9v16" stroke="#f8fafc" stroke-width=1.8 /><line x1=22 y1=17 x2=106 y2=17 stroke="#fde047" stroke-width=1.6 stroke-dasharray="6 4" /><circle cx=38 cy=${dy} r=7 fill="none" stroke="#10b981" stroke-width=1.8 /><circle cx=38 cy=${dy} r=3.2 fill="#fef08a" /></svg>`;
+el.innerHTML=`<div id="debriefFolio"><div class="dh">SORTIE ${Math.max(1,idx+1)} COMPLETE · ${(st.mission.title||'HARBOR MEDEVAC').toUpperCase()}</div>`
++`<div class="dr ${cr?'crash':''}"><div class="st">${cr?ic('retry'):ST5.repeat(3)}</div><div class="dw">${cr?'CRASH':'GREASER!'}</div></div>`
++`<div class="dm"><div class="md ${cr?'crash':''}">${d.grade}</div><div><div class="mt">${cr?'STRUCTURAL ALERT':'GOLD MEDAL'}</div><div class="ms">SCORE ${d.score} PTS · ${cr?d.cause:'+$480 CREDITS'}</div></div>${rw}</div>`
++`<div class="ds">${stat(`${d.touchdownFpm} FPM`,'SINK RATE')}${stat(`${d.alignOffsetM} M`,'CENTERLINE')}${stat(`${d.fuelLeftPct}%`,'FUEL LEFT')}</div>`
++`<canvas id="debriefChartCanvas" width=440 height=94></canvas>`
++`<div class="dp">${cr?`${d.cause} · ${ac.airframe}% HULL`:`+$480 · BEST A+ · ${ac.airframe}% HULL`}</div>`
++`<div class="ct"><button id="btnNextSortie" class="bt bp">► NEXT SORTIE</button><button id="btnRetrySortie" class="bt">${ic('retry')}RETRY</button><button id="btnDebriefHangar" class="bt bc">${ic('wrench')}HANGAR</button></div></div>`;
+drawDebriefTelemetryChart(q('#debriefChartCanvas'),st.telemetryHistory);
+[['#btnNextSortie',onNextSortie],['#btnRetrySortie',onRetry],['#btnDebriefHangar',onOpenHangar]].forEach(([i,f])=>on(q(i),'click',f));
 }
-return{setVisible(v){el.style.display=v?'block':'none';if(v)render();},render};
+return{
+setVisible(v){el.style.display=v?'block':'none';if(v)render();},
+render,
+};
 }

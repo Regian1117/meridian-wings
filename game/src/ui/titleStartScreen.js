@@ -3,26 +3,23 @@ import{iconMarkup as ic}from './vectorIcons.js';
 export function createTitleStartScreen(uiR,h){
 const el=document.createElement('section');
 el.id='titleCard';
-el.className='mw-panel';
-el.innerHTML=
-'<h1>Meridian Wings: Archipelago Sorties</h1>'
-+'<div class="keys"><b>W/S</b> Pitch · <b>A/D</b> Roll · <b>Q/E</b> Rudder · <b>Shift/Ctrl</b> Throttle<br>'
-+'<b>F</b> Flaps · <b>G</b> Gear · <b>C</b> 3D Cockpit · <b>H</b> Hangar · <b>M</b> Audio</div>'
+el.className='p';
+el.innerHTML='<h1>Meridian Wings: Archipelago Sorties</h1>'
++'<div class="gd"><b>FIRST SOLO GUIDE:</b> Climb &amp; Trim → Bank 25° Thru Gates → PAPI 2W2R Flare</div>'
++'<div class="keys"><b>W/S</b> Pitch · <b>A/D</b> Roll · <b>Q/E</b> Rudder · <b>Shift/Ctrl</b> Thr<br>'
++'<b>F</b> Flaps · <b>G</b> Gear · <b>C</b> Cockpit · <b>V</b> HUD · <b>H</b> Hangar · <b>M</b> Audio</div>'
 +'<div class="actions">'
-+ `<button id="btnFlyNow" class="mw-btn mw-btn-primary"><span class="mw-led"></span>${ic('plane')}FLY SORTIE</button>`
-+ `<button id="btnOpenHangar" class="mw-btn mw-btn-cyan">${ic('wrench')}HANGAR [H]</button>`
-+'</div>';
++`<button id="btnFlyNow" class="bt bp"><span class="ld"></span>${ic('plane')}FLY SORTIE</button>`
++`<button id="btnOpenHangar" class="bt bc">${ic('wrench')}HANGAR [H]</button></div>`;
 uiR.appendChild(el);
-el.querySelector('#btnFlyNow').addEventListener('click',()=>h.onStartFlight());
-el.querySelector('#btnOpenHangar').addEventListener('click',()=>h.onOpenHangar());
+const q=(s,f)=>el.querySelector(s).addEventListener('click',f);
+q('#btnFlyNow',()=>h.onStartFlight());
+q('#btnOpenHangar',()=>h.onOpenHangar());
 function setVisible(v){
 el.style.display=v?'block':'none';
 }
 function isVisible(){
 return el.style.display!=='none';
 }
-return{
-setVisible,
-isVisible,
-};
+return{setVisible,isVisible};
 }

@@ -17,10 +17,13 @@ rings:[
 [365,25,0,16,'RWY 27 RECOVERY'],
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
-
 export function buildStormRescueRings(){
 const rs=STORM_BEACON_RESCUE.rings;
-return rs.map((r,index)=>({
-...r,index,passed:false,missed:false,isFinal:index===rs.length-1,
-}));
+return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+}
+export function evaluateWildfireDropContainment(ac,dt){
+const inZone=Math.hypot(ac.x-445,ac.z-45)<115&&ac.y>=20&&ac.y<=70;
+const gain=inZone&&(ac.waterTankPct||0)>0?Math.min(100,18*dt):0;
+ac.fireContainmentPct=Math.min(100,(ac.fireContainmentPct||0)+gain);
+return{inZone,containmentPct:Math.round(ac.fireContainmentPct),bonus:Math.round(ac.fireContainmentPct*4)};
 }

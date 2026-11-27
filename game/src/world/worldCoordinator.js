@@ -20,20 +20,18 @@ const lt=createTimeOfDayLighting(scene),sky=createSkyAtmosphereDome(scene),ocn=c
 const ter=createArchipelagoTerrain(scene,tex,seed),vol=createVolcanoCaldera(scene,tex,seed),can=createCanyonCliffs(scene,tex,seed);
 const apt=createIslandRunwayAirport(scene,tex),papi=createRunwayPapiLights(scene,tex),cty=createCitySkylineDistrict(scene,tex,seed);
 const brg=createSuspensionBridge(scene),lgt=createHarborLighthouse(scene),cld=createCumulusCloudLayers(scene,seed);
-const sq=createWeatherSquallSystem(scene),rng=createTargetRingGates(scene);
-let act='',pr=null;
+const sq=createWeatherSquallSystem(scene),rng=createTargetRingGates(scene);let act='',pr=null;
 function sampleGround(x,z){
 const onRunway=x>=-390&&x<=345&&Math.abs(z)<=26;
 return{height:onRunway?14.25:Math.max(0,ter.sampleHeight(x,z),vol.sampleVolcano(x,z),can.sampleCanyon(x,z)),onRunway};
 }
 function updateWorld(dt,s){
-if(s.timeOfDay!==act){
-act=s.timeOfDay;pr=lt.applyPreset(act);cty.update(act,pr.emissiveBoost);cld.update(act);brg.update(act);
-}
-sky.update(pr,act,s.aircraft);ocn.update(s.elapsed,act);vol.update(s.elapsed);
-apt.update(s.elapsed,s.weather.crosswindKt);papi.update(s.mission.papiLamps,act);
-lgt.update(s.elapsed);sq.update(s.aircraft,s.weather.squallIntensity,dt,s);
-rng.syncRings(s.mission.rings,s.mission.activeRing,s.elapsed,Boolean(s.mission.waypointOnly));
+const e=s.elapsed,m=s.mission;
+if(s.timeOfDay!==act){act=s.timeOfDay;pr=lt.applyPreset(act);cty.update(act,pr.emissiveBoost);cld.update(act);brg.update(act);}
+sky.update(pr,act,s.aircraft);ocn.update(e,act);vol.update(e);
+apt.update(e,s.weather.crosswindKt);papi.update(m.papiLamps,act);
+lgt.update(e);sq.update(s.aircraft,s.weather.squallIntensity,dt,s);
+rng.syncRings(m.rings,m.activeRing,e,Boolean(m.waypointOnly));
 }
 return{sampleGround,updateWorld};
 }

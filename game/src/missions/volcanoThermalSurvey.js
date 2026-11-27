@@ -20,7 +20,10 @@ rings:[
 };
 export function buildVolcanoRings(){
 const rs=VOLCANO_THERMAL_SURVEY.rings;
-return rs.map((r,index)=>({
-...r,index,passed:false,missed:false,isFinal:index===rs.length-1,
-}));
+return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+}
+export function measureCalderaThermalLift(ac){
+const d=Math.hypot(ac.x+870,ac.z+430),lift=d<380?(1-d/380)*4.8:0;
+ac.thermalFpm=Math.round(lift*196.85);
+return{distM:Math.round(d),liftMps:+lift.toFixed(2),bonus:Math.round(lift*45)};
 }

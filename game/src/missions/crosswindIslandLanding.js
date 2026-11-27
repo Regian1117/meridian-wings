@@ -17,10 +17,13 @@ rings:[
 [365,25,0,16,'RWY 27 CENTER'],
 ].map(([x,y,z,radius,label])=>({x,y,z,radius,label})),
 };
-
 export function buildCrosswindRings(){
 const rs=CROSSWIND_ISLAND_LANDING.rings;
-return rs.map((r,index)=>({
-...r,index,passed:false,missed:false,isFinal:index===rs.length-1,
-}));
+return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+}
+export function sampleCrosswindShearGust(ac,t,baseKt=16){
+const gustKt=Math.round(baseKt+Math.sin(t*1.1)*4.5);
+ac.shearKt=Math.round(Math.cos(t*.85)*gustKt*.35);
+const crabMarginDeg=Math.max(0,+(Math.abs(ac.crabDeg||0)-gustKt*.35).toFixed(1));
+return{gustKt,crabMarginDeg,bonus:Math.round(Math.max(0,220-Math.abs(ac.z)*8))};
 }

@@ -20,7 +20,11 @@ rings:[
 };
 export function buildCargoRunRings(){
 const rs=ARCHIPELAGO_CARGO_RUN.rings;
-return rs.map((r,index)=>({
-...r,index,passed:false,missed:false,isFinal:index===rs.length-1,
-}));
+return rs.map((r,index)=>({...r,index,passed:false,missed:false,isFinal:index===rs.length-1}));
+}
+export function computeCargoPayloadDragAndCg(ac,ld){
+const kg=Math.round((1-Math.min(.9,Math.max(.2,ld?.fuelRatio??.62)))*420),climbFactor=+(1-kg/1800).toFixed(2);
+const brakeInertia=+(1+kg/1400).toFixed(2);
+ac.cargoCgShift=+(kg/420*.04).toFixed(3);
+return{climbFactor,brakeInertia,bonus:Math.round(kg*.65)};
 }

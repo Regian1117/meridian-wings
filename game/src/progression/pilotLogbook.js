@@ -1,14 +1,12 @@
 const KEY='meridian_wings_logbook_v1';
 
 export function createPilotLogbook(st){
+const ls=typeof localStorage!=='undefined'?localStorage:null,N=Number,nf=(v,d)=>N.isFinite(N(v))?N(v):d;
 function load(){
 try{
-if(typeof localStorage==='undefined')return;
-const raw=localStorage.getItem(KEY);
-if(!raw)return;
-const p=JSON.parse(raw);
+const raw=ls?.getItem(KEY);if(!raw)return;
+const p=JSON.parse(raw),lb=st.logbook;
 if(p&&typeof p==='object'){
-const lb=st.logbook,N=Number,nf=(v,d)=>N.isFinite(N(v))?N(v):d;
 st.logbook={
 ...lb,
 sorties:N(p.sorties)||lb.sorties,
@@ -23,15 +21,11 @@ grades:p.grades&&typeof p.grades==='object'?p.grades:lb.grades,
 }catch{}
 }
 function recordOutcome(id,deb){
-st.logbook.sorties++;
-if(deb.grade!=='CRASH')st.logbook.landings++;
-st.logbook.bestScore=Math.max(st.logbook.bestScore,deb.score||0);
-st.logbook.grades[id]=deb.grade;
-try{
-if(typeof localStorage!=='undefined'){
-localStorage.setItem(KEY,JSON.stringify(st.logbook));
-}
-}catch{}
+const lb=st.logbook;
+lb.sorties++;if(deb.grade!=='CRASH')lb.landings++;
+lb.bestScore=Math.max(lb.bestScore,deb.score||0);
+lb.grades[id]=deb.grade;
+try{ls?.setItem(KEY,JSON.stringify(lb));}catch{}
 }
 return{load,recordOutcome};
 }
